@@ -10,6 +10,7 @@ import { SettingsSheet } from './screens/Settings'
 import { Toasts } from './components/Toast'
 import { useStore } from './store'
 import { loadGis } from './lib/gcal'
+import { useCloud } from './lib/cloud'
 
 const TABS = [
   { id: 'today', label: 'היום', icon: '◉' },
@@ -26,6 +27,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const clientId = useStore((s) => s.settings.googleClientId)
+  const sync = useCloud((s) => s.state)
 
   useEffect(() => {
     const onHash = () => setTab((location.hash.slice(1) as Tab) || 'today')
@@ -50,7 +52,7 @@ export default function App() {
           <span className="logo">◆</span> מומנטום
         </span>
         <button className="icon-btn" onClick={() => setSettingsOpen(true)} aria-label="הגדרות">
-          ⚙
+          ⚙{sync !== 'off' && <i className={'sync-dot ' + sync} />}
         </button>
       </div>
 

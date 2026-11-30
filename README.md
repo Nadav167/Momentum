@@ -55,6 +55,17 @@ public/               manifest, service worker, אייקונים
 
 כל הלוגיקה ב-`lib/` היא פונקציות טהורות שמקבלות `now`, ולכן קל לבדוק אותן.
 
+## סנכרון בין מכשירים (Firebase)
+
+בלי הגדרות, הנתונים נשמרים רק בדפדפן. כדי לסנכרן בין הטלפון למחשב:
+
+1. בפרויקט Firebase: Authentication → Sign-in method → **Email/Password**, ו-Firestore Database במצב Production.
+2. מדביקים את `firestore.rules` ב-Firestore → Rules → Publish.
+3. ב-Vercel (Settings → Environment Variables) או ב-`.env.local` מגדירים את `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID` מה-firebaseConfig, ועושים Redeploy.
+4. באפליקציה: ⚙ → חשבון וסנכרון → צור חשבון.
+
+כל הנתונים נשמרים במסמך אחד, `users/{uid}`, וכל מכשיר מחובר מתעדכן בזמן אמת. בכניסה הראשונה, חשבון ריק מקבל את מה שיש במכשיר. אם בחשבון כבר יש נתונים, הם מחליפים את מה שבמכשיר.
+
 ## Google Calendar
 
 החיבור רץ כולו בדפדפן ואין צורך בשרת. אירועים עם שעה מהיומן הראשי נכנסים כזמן תפוס (מוצגים באפור, והשיבוץ עוקף אותם). אפשר גם לייצא את הבלוקים ליומן.

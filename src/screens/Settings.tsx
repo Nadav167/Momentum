@@ -5,6 +5,7 @@ import { toast } from '../components/Toast'
 import * as gcal from '../lib/gcal'
 import { exportWeek, syncCalendar } from '../actions'
 import { weekStartOf } from '../lib/time'
+import { cloudEnabled, resetPassword, signIn, signOutCloud, useCloud } from '../lib/cloud'
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { settings, updateSettings, importData } = useStore()
@@ -38,6 +39,8 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="הגדרות" onClose={onClose}>
       <div className="form">
+        {cloudEnabled && <CloudAccount />}
+
         <h3 className="section-title">שעות וקיבולת</h3>
         <div className="row">
           <label>
@@ -133,5 +136,69 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         </div>
       </div>
     </Modal>
+  )
+}
+
+const SYNC_LABEL = {
+  off: '',
+  signedOut: '',
+  syncing: 'מסנכרן…',
+  synced: 'מסונכרן ✓',
+  offline: 'אין חיבור. יסונכרן כשיחזור',
+  error: 'שגיאת סנכרון',
+} as const
+
+function CloudAccount() {
+  const { user, state } = useCloud()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const run = async (fn: () => Promise<void>, ok?: string) => {
+    setBusy(true)
+    try {
+      await fn()
+      if (ok) toast(ok)
+    } catch (e) {
+      toast((e as Error).message, 6000)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (user)
+    return (
+      <>
+        <h3 className="section-title">חשבון וסנכרון</h3>
+        <p className="small">
+          מחובר כ-<b dir="ltr">{user.email}</b> · <span className={'sync-' + state}>{SYNC_LABEL[state]}</span>
+        </p>
+        <p className="small muted">כל שינוי נשמר בענן ומופיע בכל מכשיר שמחובר לאותו חשבון.</p>
+        <div className="actions">
+          <button className="btn ghost sm" onClick={() => run(signOutCloud)}>
+            התנתק
+          </button>
+        </div>
+      </>
+    )
+
+  return (
+    <>
+      <h3 className="section-title">חשבון וסנכרון</h3>
+      <p className="small muted">התחבר כדי שהנתונים יישמרו בענן ויסתנכרנו בין הטלפון למחשב.</p>
+      <input dir="ltr" type="email" autoComplete="email" placeholder="email@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <input dir="ltr" type="password" autoComplete="current-password" placeholder="סיסמה" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <div className="actions">
+        <button className="btn primary sm" disabled={busy || !email || !password} onClick={() => run(() => signIn(email, password, false))}>
+          התחבר
+        </button>
+        <button className="btn ghost sm" disabled={busy || !email || !password} onClick={() => run(() => signIn(email, password, true), 'החשבון נוצר')}>
+          צור חשבון
+        </button>
+        <button className="btn ghost sm" disabled={busy || !email} onClick={() => run(() => resetPassword(email), 'נשלח מייל לאיפוס סיסמה')}>
+          שכחתי סיסמה
+        </button>
+      </div>
+    </>
   )
 }

@@ -340,3 +340,13 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
   border-radius: 99px; padding: 6px 12px; font-size: 0.85rem;
 }
 .streak-chip b { color: var(--ok); font-size: 1rem; }
+
+/* ---------- cloud sync ---------- */
+.icon-btn { position: relative; }
+.sync-dot { position: absolute; top: 5px; inset-inline-end: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.sync-dot.synced { background: var(--ok); }
+.sync-dot.syncing { background: var(--warn); }
+.sync-dot.error, .sync-dot.offline { background: var(--bad); }
+.sync-dot.signedOut { display: none; }
+.sync-synced { color: var(--ok); font-weight: 600; }
+.sync-error, .sync-offline { color: var(--bad); }
