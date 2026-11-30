@@ -58,7 +58,13 @@ export function habitSummary(habit: Habit, blocks: Block[], today: Date, weekSta
   const doneToday = dates.has(dayKey(today))
   const daysLeft = 7 - differenceInCalendarDays(startOfDay(today), ws) // including today
   const available = daysLeft - (doneToday ? 1 : 0)
-  const status = weekStatus(done, habit.targetPerWeek, available)
+  // A habit added mid-week aims for its share of the week (from the next day if added in the evening),
+  // so it doesn't start out "failed"
+  const c = new Date(habit.createdAt)
+  const created = c.getHours() >= 18 ? addDays(startOfDay(c), 1) : startOfDay(c)
+  const daysOfWeek = created > ws ? Math.max(0, 7 - differenceInCalendarDays(created, ws)) : 7
+  const target = daysOfWeek >= 7 ? habit.targetPerWeek : Math.max(1, Math.min(habit.targetPerWeek, Math.round((habit.targetPerWeek * daysOfWeek) / 7)))
+  const status = weekStatus(done, target, available)
 
   const lastWeek = addDays(ws, -7)
   const existedLastWeek = new Date(habit.createdAt) < ws
@@ -66,12 +72,12 @@ export function habitSummary(habit: Habit, blocks: Block[], today: Date, weekSta
 
   return {
     done,
-    target: habit.targetPerWeek,
+    target,
     status,
     streak: weeklyStreak(dates, habit.targetPerWeek, today, weekStartsOn),
     doneToday,
     neverMissTwice: existedLastWeek && !lastWeekMet && status !== 'met',
-    needed: Math.max(0, habit.targetPerWeek - done),
+    needed: Math.max(0, target - done),
     dates,
   }
 }

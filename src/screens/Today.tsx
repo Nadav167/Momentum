@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { startOfDay } from 'date-fns'
 import { useStore } from '../store'
-import { CATEGORIES, type Block } from '../types'
+import { CATEGORIES, type Block, type BusyEvent } from '../types'
 import { BlockCard } from '../components/BlockCard'
 import { BlockForm } from '../components/BlockForm'
 import { Empty, Progress, useNow } from '../components/ui'
@@ -134,18 +134,23 @@ export function Today() {
 
       <section>
         <h3 className="section-title">הלו״ז של היום</h3>
-        {todaysBusy.map((e) => (
-          <div key={e.id} className="card busy-card">
-            <span className="time">
-              {fmtRange(e.start, e.end)}
-            </span>
-            <span className="title">{e.title}</span>
-            <span className="tag">Google Calendar</span>
-          </div>
-        ))}
-        {todays.map((b) => (
-          <BlockCard key={b.id} block={b} now={now} onEdit={setEditing} />
-        ))}
+        {/* fixed events (lectures, calendar) and blocks, in time order */}
+        {[
+          ...todaysBusy.map((e) => ({ at: e.start, busy: e as BusyEvent | undefined, block: undefined as Block | undefined })),
+          ...todays.map((b) => ({ at: b.start, busy: undefined, block: b })),
+        ]
+          .sort((a, b) => a.at.localeCompare(b.at))
+          .map((x) =>
+            x.busy ? (
+              <div key={'e' + x.busy.id} className="card busy-card">
+                <span className="time">{fmtRange(x.busy.start, x.busy.end)}</span>
+                <span className="title">{x.busy.title}</span>
+                <span className="tag">קבוע</span>
+              </div>
+            ) : (
+              <BlockCard key={x.block!.id} block={x.block!} now={now} onEdit={setEditing} />
+            ),
+          )}
         {!todays.length && !todaysBusy.length && (
           <Empty>
             אין כלום מתוכנן להיום.

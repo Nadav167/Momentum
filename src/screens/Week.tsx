@@ -101,7 +101,7 @@ export function Week() {
           {visible.map(timeline)}
         </div>
       </div>
-      <p className="muted small center">לחיצה על שטח ריק יוצרת בלוק. אירועי Google מוצגים באפור.</p>
+      <p className="muted small center">לחיצה על שטח ריק יוצרת בלוק. אירועים קבועים (הרצאות, יומן) מוצגים באפור.</p>
 
       {editing && <BlockForm block={editing.block} start={editing.start} onClose={() => setEditing(null)} />}
     </div>

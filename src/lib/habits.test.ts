@@ -13,6 +13,15 @@ const habit = (checkins: string[], createdAt = '2026-10-01T00:00:00Z'): Habit =>
   createdAt,
 })
 
+describe('habit added mid-week', () => {
+  it('aims only for the days left this week', () => {
+    // created Monday night, 6 a week: the week counts from Tuesday (5 of 7 days) → 4 this week
+    const s = habitSummary({ ...habit([]), targetPerWeek: 6, createdAt: new Date('2026-11-30T23:45').toISOString() }, [], new Date('2026-12-01T09:00'), 0)
+    expect(s.target).toBe(4)
+    expect(s.status).toBe('on-track')
+  })
+})
+
 describe('weekStatus', () => {
   it('classifies the week', () => {
     expect(weekStatus(3, 3, 2)).toBe('met')
