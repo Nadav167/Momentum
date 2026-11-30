@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { Block, BlockStatus, BusyEvent, Habit, Settings, Task, WeeklyReview } from './types'
+import type { Block, BlockStatus, BusyEvent, Habit, Settings, StreakHabit, Task, WeeklyReview } from './types'
 import { mergeImport, parseImport } from './lib/checklist'
 import { DEFAULT_SETTINGS } from './types'
 import { uid } from './lib/time'
@@ -8,6 +8,7 @@ import { uid } from './lib/time'
 interface State {
   blocks: Block[]
   habits: Habit[]
+  streaks: StreakHabit[]
   tasks: Task[]
   busy: BusyEvent[]
   reviews: Record<string, WeeklyReview>
@@ -22,6 +23,11 @@ interface State {
   updateHabit: (id: string, patch: Partial<Habit>) => void
   deleteHabit: (id: string) => void
   toggleCheckin: (habitId: string, day: string) => void
+
+  addStreak: (name: string, startAt: string) => string
+  logSlip: (id: string) => void
+  undoSlip: (id: string) => void
+  deleteStreak: (id: string) => void
 
   addTask: (t: Omit<Task, 'id' | 'done' | 'createdAt'>) => string
   updateTask: (id: string, patch: Partial<Task>) => void
@@ -46,6 +52,7 @@ export const useStore = create<State>()(
     (set) => ({
       blocks: [],
       habits: [],
+      streaks: [],
       tasks: [],
       busy: [],
       reviews: {},
@@ -73,6 +80,21 @@ export const useStore = create<State>()(
               : { ...h, checkins: h.checkins.includes(day) ? h.checkins.filter((d) => d !== day) : [...h.checkins, day] },
           ),
         })),
+
+      addStreak: (name, startAt) => {
+        const id = uid()
+        set((s) => ({ streaks: [...s.streaks, { id, name, startAt, slips: [], createdAt: new Date().toISOString() }] }))
+        return id
+      },
+      logSlip: (id) =>
+        set((s) => ({
+          streaks: s.streaks.map((h) => (h.id === id ? { ...h, slips: [...h.slips, new Date().toISOString()] } : h)),
+        })),
+      undoSlip: (id) =>
+        set((s) => ({
+          streaks: s.streaks.map((h) => (h.id === id ? { ...h, slips: [...h.slips].sort().slice(0, -1) } : h)),
+        })),
+      deleteStreak: (id) => set((s) => ({ streaks: s.streaks.filter((h) => h.id !== id) })),
 
       addTask: (t) => {
         const id = uid()
@@ -131,6 +153,7 @@ export const useStore = create<State>()(
         set({
           blocks: d.blocks,
           habits: d.habits,
+          streaks: d.streaks ?? [],
           tasks: d.tasks,
           busy: d.busy ?? [],
           reviews: d.reviews ?? {},
@@ -143,6 +166,6 @@ export const useStore = create<State>()(
 )
 
 export const exportData = () => {
-  const { blocks, habits, tasks, busy, reviews, settings } = useStore.getState()
-  return JSON.stringify({ blocks, habits, tasks, busy, reviews, settings }, null, 2)
+  const { blocks, habits, streaks, tasks, busy, reviews, settings } = useStore.getState()
+  return JSON.stringify({ blocks, habits, streaks, tasks, busy, reviews, settings }, null, 2)
 }

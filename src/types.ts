@@ -41,6 +41,17 @@ export interface Habit {
   createdAt: string
 }
 
+/** "Days without X" tracker: counts time since the start or since the last slip. */
+export interface StreakHabit {
+  id: string
+  name: string
+  /** ISO timestamp the streak started */
+  startAt: string
+  /** ISO timestamps of slips; each one restarts the count */
+  slips: string[]
+  createdAt: string
+}
+
 export interface ChecklistItem {
   id: string
   text: string

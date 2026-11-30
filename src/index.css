@@ -316,3 +316,27 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 .add-sub input { font-size: 0.9rem; padding: 8px 10px; }
 .done-toggle { border: 0; background: none; color: var(--muted); font-weight: 600; padding: 4px 0 8px; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+
+/* ---------- streaks ---------- */
+.link { text-decoration: underline; text-underline-offset: 3px; }
+.streak-card { display: flex; flex-direction: column; gap: 10px; }
+.streak-count { display: flex; align-items: baseline; gap: 10px; color: var(--accent); }
+.streak-count strong { font-size: 4.5rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.streak-count span { font-size: 1.3rem; font-weight: 700; display: flex; flex-direction: column; line-height: 1.2; }
+.streak-count small { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+.milestone { display: flex; flex-direction: column; gap: 6px; }
+.progress.big { height: 10px; flex: none; }
+.streak-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; max-width: 230px; }
+.sd { aspect-ratio: 1; border-radius: 6px; background: var(--line); opacity: 0.5; }
+.sd.clean { background: var(--ok); opacity: 0.85; }
+.sd.today { background: var(--ok); opacity: 0.85; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ok); }
+.sd.slip { background: var(--bad); opacity: 0.85; }
+.sd.before { background: var(--line); opacity: 0.4; }
+.streak-stats { display: flex; gap: 16px; color: var(--muted); }
+.streak-stats b { color: var(--ink); }
+.streak-strip { display: flex; gap: 8px; flex-wrap: wrap; text-decoration: none; color: inherit; }
+.streak-chip {
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+  border-radius: 99px; padding: 6px 12px; font-size: 0.85rem;
+}
+.streak-chip b { color: var(--ok); font-size: 1rem; }

@@ -6,13 +6,14 @@ import { BlockCard } from '../components/BlockCard'
 import { BlockForm } from '../components/BlockForm'
 import { Empty, Progress, useNow } from '../components/ui'
 import { habitSummary, STATUS_LABEL } from '../lib/habits'
+import { streakStats } from '../lib/streak'
 import { roundUp } from '../lib/scheduler'
 import { unmarkedBlocks } from '../lib/stats'
 import { dayKey, dayName, fmtDate, fmtRange, fmtTime, MIN } from '../lib/time'
 
 export function Today() {
   const now = useNow()
-  const { blocks, busy, habits, settings, toggleCheckin } = useStore()
+  const { blocks, busy, habits, streaks, settings, toggleCheckin } = useStore()
   const [editing, setEditing] = useState<Block | 'new' | null>(null)
   const today = dayKey(now)
 
@@ -93,6 +94,19 @@ export function Today() {
         </section>
       )}
 
+      {streaks.length > 0 && (
+        <a className="streak-strip" href="#streaks">
+          {streaks.map((h) => {
+            const st = streakStats(h, now)
+            return (
+              <span key={h.id} className="streak-chip">
+                <b>{st.days}</b> {h.name}
+              </span>
+            )
+          })}
+        </a>
+      )}
+
       {habits.length > 0 && (
         <section>
           <h3 className="section-title">הרגלים היום</h3>
@@ -136,7 +150,7 @@ export function Today() {
           <Empty>
             אין כלום מתוכנן להיום.
             <br />
-            בלוק אחד קטן עדיף על יום ריק. הוסף אחד, או שבץ משימות ממסך "דדליינים".
+            בלוק אחד קטן עדיף על יום ריק. הוסף אחד, או שבץ בלוקי עבודה ממסך "צ׳קליסט".
           </Empty>
         )}
       </section>

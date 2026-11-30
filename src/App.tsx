@@ -3,6 +3,7 @@ import { Today } from './screens/Today'
 import { Week } from './screens/Week'
 import { Tasks } from './screens/Tasks'
 import { Checklist } from './screens/Checklist'
+import { Streaks } from './screens/Streaks'
 import { Habits } from './screens/Habits'
 import { Review } from './screens/Review'
 import { SettingsSheet } from './screens/Settings'
@@ -14,16 +15,23 @@ const TABS = [
   { id: 'today', label: 'היום', icon: '◉' },
   { id: 'check', label: 'צ׳קליסט', icon: '☑' },
   { id: 'week', label: 'שבוע', icon: '▦' },
-  { id: 'tasks', label: 'דדליינים', icon: '⚑' },
   { id: 'habits', label: 'הרגלים', icon: '↻' },
+  { id: 'streaks', label: 'רצפים', icon: '✺' },
   { id: 'review', label: 'סיכום', icon: '◔' },
 ] as const
-type Tab = (typeof TABS)[number]['id']
+// 'tasks' (advanced deadline planning) is reachable from the checklist via #tasks
+type Tab = (typeof TABS)[number]['id'] | 'tasks'
 
 export default function App() {
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const clientId = useStore((s) => s.settings.googleClientId)
+
+  useEffect(() => {
+    const onHash = () => setTab((location.hash.slice(1) as Tab) || 'today')
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   useEffect(() => {
     history.replaceState(null, '', `#${tab}`)
@@ -52,6 +60,7 @@ export default function App() {
         {tab === 'week' && <Week />}
         {tab === 'tasks' && <Tasks />}
         {tab === 'habits' && <Habits />}
+        {tab === 'streaks' && <Streaks />}
         {tab === 'review' && <Review />}
       </main>
 

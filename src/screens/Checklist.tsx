@@ -34,6 +34,9 @@ export function Checklist() {
       <button className="btn ghost wide paste-btn" onClick={() => setPasting(true)}>
         📋 הדבק משימות מ-Claude
       </button>
+      <a className="small muted center link" href="#tasks">
+        תכנון מתקדם של דדליינים (הערכת שעות, באפר, אורך סשן) ←
+      </a>
 
       <ul className="checklist">
         {open.map((t) => (
