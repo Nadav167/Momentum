@@ -41,9 +41,21 @@ export interface Habit {
   createdAt: string
 }
 
+export interface ChecklistItem {
+  id: string
+  text: string
+  done: boolean
+}
+
 export interface Task {
   id: string
   title: string
+  /** e.g. "מבוא ללמידת מכונה" */
+  course?: string
+  /** sub-steps (questions of a homework, etc.) */
+  items?: ChecklistItem[]
+  /** ISO timestamp when marked done */
+  doneAt?: string
   /** yyyy-MM-dd */
   deadline: string
   estimateHours: number

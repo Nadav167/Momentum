@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Today } from './screens/Today'
 import { Week } from './screens/Week'
 import { Tasks } from './screens/Tasks'
+import { Checklist } from './screens/Checklist'
 import { Habits } from './screens/Habits'
 import { Review } from './screens/Review'
 import { SettingsSheet } from './screens/Settings'
@@ -11,6 +12,7 @@ import { loadGis } from './lib/gcal'
 
 const TABS = [
   { id: 'today', label: 'היום', icon: '◉' },
+  { id: 'check', label: 'צ׳קליסט', icon: '☑' },
   { id: 'week', label: 'שבוע', icon: '▦' },
   { id: 'tasks', label: 'דדליינים', icon: '⚑' },
   { id: 'habits', label: 'הרגלים', icon: '↻' },
@@ -46,6 +48,7 @@ export default function App() {
 
       <main>
         {tab === 'today' && <Today />}
+        {tab === 'check' && <Checklist />}
         {tab === 'week' && <Week />}
         {tab === 'tasks' && <Tasks />}
         {tab === 'habits' && <Habits />}

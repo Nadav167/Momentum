@@ -8,7 +8,7 @@ import { scheduleTask } from '../actions'
 
 export function Tasks() {
   const now = useNow()
-  const { tasks, blocks, updateTask, deleteTask } = useStore()
+  const { tasks, blocks, setTaskDone, deleteTask } = useStore()
   const [adding, setAdding] = useState(tasks.length === 0)
   const active = tasks.filter((t) => !t.done).sort((a, b) => a.deadline.localeCompare(b.deadline))
   const finished = tasks.filter((t) => t.done)
@@ -34,7 +34,7 @@ export function Tasks() {
       )}
 
       {active.map((t) => (
-        <TaskCard key={t.id} task={t} now={now} blocks={blocks} onDone={() => updateTask(t.id, { done: true })} onDelete={() => deleteTask(t.id)} />
+        <TaskCard key={t.id} task={t} now={now} blocks={blocks} onDone={() => setTaskDone(t.id, true)} onDelete={() => deleteTask(t.id)} />
       ))}
       {!active.length && !adding && <Empty>אין דדליינים פתוחים 🎉</Empty>}
 
@@ -44,7 +44,7 @@ export function Tasks() {
           {finished.map((t) => (
             <div key={t.id} className="card row-between">
               <span>{t.title}</span>
-              <button className="btn ghost sm" onClick={() => updateTask(t.id, { done: false })}>
+              <button className="btn ghost sm" onClick={() => setTaskDone(t.id, false)}>
                 החזר
               </button>
             </div>

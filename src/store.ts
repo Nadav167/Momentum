@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Block, BlockStatus, BusyEvent, Habit, Settings, Task, WeeklyReview } from './types'
+import { mergeImport, parseImport } from './lib/checklist'
 import { DEFAULT_SETTINGS } from './types'
 import { uid } from './lib/time'
 
@@ -25,6 +26,12 @@ interface State {
   addTask: (t: Omit<Task, 'id' | 'done' | 'createdAt'>) => string
   updateTask: (id: string, patch: Partial<Task>) => void
   deleteTask: (id: string) => void
+  setTaskDone: (id: string, done: boolean) => void
+  addItem: (taskId: string, text: string) => void
+  toggleItem: (taskId: string, itemId: string) => void
+  deleteItem: (taskId: string, itemId: string) => void
+  /** paste-from-Claude import; returns ids of newly added tasks */
+  importTasks: (text: string) => { added: string[]; updated: number }
 
   setBusy: (events: BusyEvent[], rangeStart: string, rangeEnd: string) => void
   setReview: (weekKey: string, r: WeeklyReview) => void
@@ -78,6 +85,36 @@ export const useStore = create<State>()(
           tasks: s.tasks.filter((t) => t.id !== id),
           blocks: s.blocks.filter((b) => !(b.taskId === id && isFuturePlanned(b))),
         })),
+
+      setTaskDone: (id, done) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) => (t.id === id ? { ...t, done, doneAt: done ? new Date().toISOString() : undefined } : t)),
+        })),
+      addItem: (taskId, text) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId ? { ...t, items: [...(t.items ?? []), { id: uid(), text, done: false }] } : t,
+          ),
+        })),
+      toggleItem: (taskId, itemId) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId
+              ? { ...t, items: (t.items ?? []).map((i) => (i.id === itemId ? { ...i, done: !i.done } : i)) }
+              : t,
+          ),
+        })),
+      deleteItem: (taskId, itemId) =>
+        set((s) => ({
+          tasks: s.tasks.map((t) =>
+            t.id === taskId ? { ...t, items: (t.items ?? []).filter((i) => i.id !== itemId) } : t,
+          ),
+        })),
+      importTasks: (text) => {
+        const { tasks, added, updated } = mergeImport(useStore.getState().tasks, parseImport(text))
+        set({ tasks })
+        return { added: added.map((t) => t.id), updated }
+      },
 
       // replace cached calendar events inside the synced range, keep the rest
       setBusy: (events, rangeStart, rangeEnd) =>

@@ -31,19 +31,25 @@ export function rescheduleBlock(block: Block) {
 
 export const wasRescheduled = (blockId: string) => S().blocks.some((b) => b.rescheduledFrom === blockId)
 
-export function scheduleTask(taskId: string) {
+/** Schedules work blocks for a task; returns how many blocks were added. `quiet` skips the toast. */
+export function scheduleTask(taskId: string, quiet = false): number {
   const s = S()
   const task = s.tasks.find((t) => t.id === taskId)
-  if (!task) return
+  if (!task) return 0
   const plan = planTask(task, s.blocks, s.busy, s.settings, new Date())
-  if (plan.remainingMinutes === 0) return toast('המשימה כבר מכוסה בלו״ז 👌')
+  if (plan.remainingMinutes === 0) {
+    if (!quiet) toast('המשימה כבר מכוסה בלו״ז 👌')
+    return 0
+  }
   s.addBlocks(plan.blocks)
+  if (quiet) return plan.blocks.length
   const placed = plan.remainingMinutes - plan.unplacedMinutes
   let msg = `שובצו ${plan.blocks.length} בלוקים (${fmtHours(placed)} ש׳). יעד סיום פנימי: ${dayName(plan.targetDay)} ${fmtDate(plan.targetDay)}`
   if (plan.usedBuffer) msg += '. לא היה מספיק מקום, אז השתמשתי גם בימי הבאפר'
   if (plan.unplacedMinutes > 0)
     msg += `. ⚠️ חסרות ${fmtHours(plan.unplacedMinutes)} ש׳: כדאי לצמצם היקף, להתחיל מוקדם יותר או להעלות את מקסימום השעות ביום`
   toast(msg, plan.unplacedMinutes > 0 ? 9000 : 5000)
+  return plan.blocks.length
 }
 
 export function scheduleHabitWeek(habitId: string) {
