@@ -1,0 +1,89 @@
+export type Category = 'study' | 'project' | 'workout' | 'work' | 'personal'
+
+export const CATEGORIES: Record<Category, { label: string; color: string }> = {
+  study: { label: 'לימודים', color: '#3a6ea5' },
+  project: { label: 'פרויקט', color: '#7a4fb3' },
+  workout: { label: 'אימון', color: '#2f8f5b' },
+  work: { label: 'עבודה', color: '#c77d1a' },
+  personal: { label: 'אישי', color: '#b5476b' },
+}
+
+/** planned = not marked yet. Only blocks that already started can be marked. */
+export type BlockStatus = 'planned' | 'done' | 'partial' | 'missed'
+
+export interface Block {
+  id: string
+  title: string
+  /** ISO timestamps */
+  start: string
+  end: string
+  category: Category
+  status: BlockStatus
+  taskId?: string
+  habitId?: string
+  /** id of the missed block this one replaces */
+  rescheduledFrom?: string
+  /** id of the event this block was exported to in Google Calendar */
+  gcalEventId?: string
+  note?: string
+}
+
+export interface Habit {
+  id: string
+  name: string
+  targetPerWeek: number
+  durationMin: number
+  /** "HH:mm" – tried first when scheduling */
+  preferredTime?: string
+  category: Category
+  /** manual check-ins, yyyy-MM-dd (done habit blocks also count) */
+  checkins: string[]
+  createdAt: string
+}
+
+export interface Task {
+  id: string
+  title: string
+  /** yyyy-MM-dd */
+  deadline: string
+  estimateHours: number
+  sessionMinutes: number
+  /** finish this many days before the real deadline */
+  bufferDays: number
+  category: Category
+  done: boolean
+  createdAt: string
+}
+
+/** Read-only event coming from Google Calendar – treated as busy time. */
+export interface BusyEvent {
+  id: string
+  title: string
+  start: string
+  end: string
+}
+
+export interface Settings {
+  dayStartHour: number
+  dayEndHour: number
+  maxPlannedHoursPerDay: number
+  /** minutes of breathing room kept around every block / event */
+  breakMinutes: number
+  weekStartsOn: 0 | 1
+  googleClientId: string
+}
+
+export interface WeeklyReview {
+  worked: string
+  blocked: string
+  change: string
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  dayStartHour: 8,
+  dayEndHour: 23,
+  maxPlannedHoursPerDay: 7,
+  breakMinutes: 10,
+  weekStartsOn: 0,
+  googleClientId: import.meta.env?.VITE_GOOGLE_CLIENT_ID ?? '',
+}

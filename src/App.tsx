@@ -1,0 +1,68 @@
+import { useEffect, useState } from 'react'
+import { Today } from './screens/Today'
+import { Week } from './screens/Week'
+import { Tasks } from './screens/Tasks'
+import { Habits } from './screens/Habits'
+import { Review } from './screens/Review'
+import { SettingsSheet } from './screens/Settings'
+import { Toasts } from './components/Toast'
+import { useStore } from './store'
+import { loadGis } from './lib/gcal'
+
+const TABS = [
+  { id: 'today', label: 'היום', icon: '◉' },
+  { id: 'week', label: 'שבוע', icon: '▦' },
+  { id: 'tasks', label: 'דדליינים', icon: '⚑' },
+  { id: 'habits', label: 'הרגלים', icon: '↻' },
+  { id: 'review', label: 'סיכום', icon: '◔' },
+] as const
+type Tab = (typeof TABS)[number]['id']
+
+export default function App() {
+  const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today')
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const clientId = useStore((s) => s.settings.googleClientId)
+
+  useEffect(() => {
+    history.replaceState(null, '', `#${tab}`)
+    window.scrollTo(0, 0)
+  }, [tab])
+
+  // preload Google's script so the consent popup opens directly from the click
+  useEffect(() => {
+    if (clientId) loadGis().catch(() => {})
+  }, [clientId])
+
+  return (
+    <div className="app">
+      <div className="topbar">
+        <span className="brand">
+          <span className="logo">◆</span> מומנטום
+        </span>
+        <button className="icon-btn" onClick={() => setSettingsOpen(true)} aria-label="הגדרות">
+          ⚙
+        </button>
+      </div>
+
+      <main>
+        {tab === 'today' && <Today />}
+        {tab === 'week' && <Week />}
+        {tab === 'tasks' && <Tasks />}
+        {tab === 'habits' && <Habits />}
+        {tab === 'review' && <Review />}
+      </main>
+
+      <nav className="tabbar">
+        {TABS.map((t) => (
+          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+            <span className="tab-icon">{t.icon}</span>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      {settingsOpen && <SettingsSheet onClose={() => setSettingsOpen(false)} />}
+      <Toasts />
+    </div>
+  )
+}
