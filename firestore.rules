@@ -1,11 +1,16 @@
 rules_version = '2';
 
 // Momentum: each user reads and writes only their own document, users/{uid},
-// which holds the whole app state (see src/lib/cloud.ts).
+// which holds the whole app state (see src/lib/cloud.ts), and their devices' push subscriptions.
+// config/vapid and users/{uid}/meta/* are server-only (Firebase Admin ignores these rules).
 // Paste into Firebase console → Firestore Database → Rules → Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // this device's push subscription (block reminders, sent by /api/tick)
+    match /users/{uid}/push/{device} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
     match /{document=**} {

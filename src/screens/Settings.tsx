@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useStore, exportData } from '../store'
 import { Modal } from '../components/ui'
 import { toast } from '../components/Toast'
@@ -6,6 +6,7 @@ import * as gcal from '../lib/gcal'
 import { exportWeek, syncCalendar } from '../actions'
 import { weekStartOf } from '../lib/time'
 import { cloudEnabled, resetPassword, signIn, signOutCloud, useCloud } from '../lib/cloud'
+import { disablePush, enablePush, pushBlocker, pushEnabled, sendTestPush } from '../lib/push'
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { settings, updateSettings, importData } = useStore()
@@ -40,6 +41,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
     <Modal title="הגדרות" onClose={onClose}>
       <div className="form">
         {cloudEnabled && <CloudAccount />}
+        {cloudEnabled && <Notifications />}
 
         <h3 className="section-title">שעות וקיבולת</h3>
         <div className="row">
@@ -199,6 +201,70 @@ function CloudAccount() {
           שכחתי סיסמה
         </button>
       </div>
+    </>
+  )
+}
+
+function Notifications() {
+  const { user } = useCloud()
+  const { settings, updateSettings } = useStore()
+  const [on, setOn] = useState<boolean | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    pushEnabled().then(setOn, () => setOn(false))
+  }, [user])
+  if (!user) return null
+  const blocker = pushBlocker()
+
+  const run = async (fn: () => Promise<void>, ok: string) => {
+    setBusy(true)
+    try {
+      await fn()
+      toast(ok)
+    } catch (e) {
+      toast((e as Error).message, 7000)
+    } finally {
+      setBusy(false)
+      setOn(await pushEnabled().catch(() => false))
+    }
+  }
+
+  return (
+    <>
+      <h3 className="section-title">התראות</h3>
+      <p className="small muted">התראה לפני כל בלוק מתוכנן (לימודים, אימון, הקלטות). לא מצלצלת כמו שעון מעורר.</p>
+      {blocker ? (
+        <p className="small">{blocker}</p>
+      ) : (
+        <>
+          <label>
+            כמה זמן לפני
+            <select value={settings.notifyMinutes} onChange={(e) => updateSettings({ notifyMinutes: Number(e.target.value) })}>
+              {[5, 10, 15, 30].map((m) => (
+                <option key={m} value={m}>
+                  {m} דקות
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="actions">
+            {on ? (
+              <>
+                <button className="btn ghost sm" disabled={busy} onClick={() => run(sendTestPush, 'נשלחה התראת בדיקה')}>
+                  שלח התראת בדיקה
+                </button>
+                <button className="btn ghost sm" disabled={busy} onClick={() => run(disablePush, 'ההתראות כובו במכשיר הזה')}>
+                  כבה במכשיר הזה
+                </button>
+              </>
+            ) : (
+              <button className="btn primary sm" disabled={busy || on === null} onClick={() => run(enablePush, 'ההתראות הופעלו')}>
+                הפעל התראות
+              </button>
+            )}
+          </div>
+        </>
+      )}
     </>
   )
 }

@@ -40,7 +40,7 @@ const config = {
 export const cloudEnabled = Boolean(config.apiKey && config.projectId)
 
 let fb: { app: FirebaseApp; auth: Auth; db: Firestore } | null = null
-function firebase() {
+export function firebase() {
   if (!cloudEnabled) return null
   if (!fb) {
     const app = initializeApp(config)
@@ -58,7 +58,7 @@ export const useCloud = create<{ user: User | null; state: SyncState; lastSync: 
 }))
 
 /** Identifies this browser, so its own uploads aren't applied back to it. */
-const DEVICE_ID = (() => {
+export const DEVICE_ID = (() => {
   try {
     const k = 'habit-planner-device'
     const v = localStorage.getItem(k) ?? uid()
@@ -147,7 +147,10 @@ export function initCloud() {
   onAuthStateChanged(f.auth, (user) => {
     stop()
     useCloud.setState({ user, state: user ? 'syncing' : 'signedOut' })
-    if (user) start(user)
+    if (user) {
+      start(user)
+      import('./push').then((m) => m.refreshPush()).catch(() => {})
+    }
   })
 }
 
