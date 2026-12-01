@@ -1,0 +1,19 @@
+# After a push that adds a data edit (api/_edits/), wait for Vercel to deploy it and apply it.
+name: apply-edits
+on:
+  push:
+    branches: [main]
+    paths: ['api/_edits/**']
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Apply once the deploy is live
+        run: |
+          for i in $(seq 1 40); do
+            code=$(curl -s -o out.json -w '%{http_code}' "https://momentum-il.vercel.app/api/apply?sha=$GITHUB_SHA")
+            if [ "$code" = 200 ]; then cat out.json; exit 0; fi
+            echo "status $code, waiting"; sleep 15
+          done
+          cat out.json; exit 1
