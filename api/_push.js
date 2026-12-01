@@ -8,7 +8,6 @@
  *   and kept in Firestore at config/vapid, which only the server can read.
  */
 import { cert, getApps, initializeApp } from 'firebase-admin/app'
-import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 import * as webpush from 'web-push'
 
@@ -16,7 +15,25 @@ export function admin() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT
   if (!raw) throw Object.assign(new Error('FIREBASE_SERVICE_ACCOUNT is not set'), { status: 503 })
   if (!getApps().length) initializeApp({ credential: cert(JSON.parse(raw)) })
-  return { db: getFirestore(), auth: getAuth() }
+  return { db: getFirestore() }
+}
+
+// Public web API key of the Firebase project (it is in the site's code too).
+const WEB_API_KEY = 'AIzaSyAFbA3KmwN-hywwPfRZpUaYnCq_qE6Xp7k'
+
+/**
+ * Checks a Firebase ID token with the Identity Toolkit REST API and returns the uid.
+ * (firebase-admin/auth can't load on Vercel: it require()s an ES-module-only package.)
+ */
+export async function uidFromToken(token) {
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${WEB_API_KEY}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idToken: token }),
+  })
+  const uid = r.ok ? (await r.json()).users?.[0]?.localId : null
+  if (!uid) throw Object.assign(new Error('not signed in'), { status: 401 })
+  return uid
 }
 
 let vapid = null
