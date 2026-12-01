@@ -13,7 +13,12 @@ jobs:
         run: |
           for i in $(seq 1 40); do
             code=$(curl -s -o out.json -w '%{http_code}' "https://momentum-il.vercel.app/api/apply?sha=$GITHUB_SHA")
-            if [ "$code" = 200 ]; then cat out.json; exit 0; fi
+            if [ "$code" = 200 ]; then
+              cat out.json
+              echo "::notice title=apply::$(cat out.json)"
+              jq -e '.report | length > 0' out.json > /dev/null || { echo "::error::no edit was applied"; exit 1; }
+              exit 0
+            fi
             echo "status $code, waiting"; sleep 15
           done
           cat out.json; exit 1
