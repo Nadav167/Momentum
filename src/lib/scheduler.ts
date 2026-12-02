@@ -44,7 +44,8 @@ export function plannedMinutesOnDay(day: Date, blocks: Block[], excludeId?: stri
 export function freeSlotsInDay(day: Date, taken: Interval[], settings: Settings, notBefore: number): Interval[] {
   const dayStart = startOfDay(day)
   const open = new Date(dayStart).setHours(settings.dayStartHour, 0, 0, 0)
-  const close = new Date(dayStart).setHours(settings.dayEndHour, 0, 0, 0)
+  // automatic planning stops where free time starts
+  const close = new Date(dayStart).setHours(Math.min(settings.dayEndHour, settings.freeFromHour ?? settings.dayEndHour), 0, 0, 0)
   const pad = settings.breakMinutes * MIN
   let cursor = roundUp(Math.max(open, notBefore))
   if (cursor >= close) return []

@@ -88,7 +88,10 @@ export interface BusyEvent {
 
 export interface Settings {
   dayStartHour: number
+  /** may go past midnight: 25 = 01:00 the next morning */
   dayEndHour: number
+  /** from this hour the day is free time: shown on the timeline, never planned automatically */
+  freeFromHour: number
   maxPlannedHoursPerDay: number
   /** minutes of breathing room kept around every block / event */
   breakMinutes: number
@@ -107,6 +110,7 @@ export interface WeeklyReview {
 export const DEFAULT_SETTINGS: Settings = {
   dayStartHour: 8,
   dayEndHour: 23,
+  freeFromHour: 23,
   maxPlannedHoursPerDay: 7,
   breakMinutes: 10,
   weekStartsOn: 0,

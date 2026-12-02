@@ -12,11 +12,21 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { settings, updateSettings, importData } = useStore()
   const [connected, setConnected] = useState(gcal.isConnected())
   const file = useRef<HTMLInputElement>(null)
-  const num = (k: 'dayStartHour' | 'dayEndHour' | 'maxPlannedHoursPerDay' | 'breakMinutes') => ({
+  const num = (k: 'maxPlannedHoursPerDay' | 'breakMinutes') => ({
     value: settings[k],
     onChange: (e: ChangeEvent<HTMLInputElement>) => updateSettings({ [k]: Number(e.target.value) }),
   })
   const ws = weekStartOf(new Date(), settings.weekStartsOn)
+  const hourLabel = (h: number) => `${String(h % 24).padStart(2, '0')}:00${h >= 24 ? ' בלילה' : ''}`
+  const hourSelect = (k: 'dayStartHour' | 'dayEndHour' | 'freeFromHour', from: number, to: number) => (
+    <select value={settings[k]} onChange={(e) => updateSettings({ [k]: Number(e.target.value) })}>
+      {Array.from({ length: to - from + 1 }, (_, i) => from + i).map((h) => (
+        <option key={h} value={h}>
+          {hourLabel(h)}
+        </option>
+      ))}
+    </select>
+  )
 
   const connect = async () => {
     try {
@@ -47,13 +57,17 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
         <div className="row">
           <label>
             היום מתחיל
-            <input type="number" min={0} max={23} {...num('dayStartHour')} />
+            {hourSelect('dayStartHour', 0, 23)}
           </label>
           <label>
             היום נגמר
-            <input type="number" min={1} max={24} {...num('dayEndHour')} />
+            {hourSelect('dayEndHour', settings.dayStartHour + 1, Math.min(30, settings.dayStartHour + 24))}
           </label>
         </div>
+        <label>
+          זמן פנאי מ- (לא מתכננים אחרי השעה הזו)
+          {hourSelect('freeFromHour', settings.dayStartHour + 1, settings.dayEndHour)}
+        </label>
         <div className="row">
           <label>
             מקס׳ שעות מתוכננות ביום

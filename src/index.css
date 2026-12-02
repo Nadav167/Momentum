@@ -350,3 +350,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 .sync-dot.signedOut { display: none; }
 .sync-synced { color: var(--ok); font-weight: 600; }
 .sync-error, .sync-offline { color: var(--bad); }
+
+/* free time at the end of the day (settings.freeFromHour → dayEndHour) */
+.free-zone {
+  position: absolute; inset-inline: 0; pointer-events: none;
+  background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--muted) 10%, transparent) 6px 12px);
+  color: var(--muted); font-size: 0.62rem; padding: 2px 4px; text-align: center;
+}

@@ -1,7 +1,7 @@
 import type { CSSProperties, MouseEvent } from 'react'
 import { isSameDay, startOfDay } from 'date-fns'
 import { CATEGORIES, type Block, type BusyEvent, type Settings } from '../types'
-import { dayKey, fmtTime } from '../lib/time'
+import { fmtTime } from '../lib/time'
 
 export const HOUR_PX = 52
 
@@ -42,7 +42,7 @@ export function HourGutter({ settings }: { settings: Settings }) {
     <div className="gutter" style={{ height: hours.length * HOUR_PX }}>
       {hours.map((h) => (
         <div key={h} style={{ height: HOUR_PX }}>
-          {String(h).padStart(2, '0')}:00
+          {String(h % 24).padStart(2, '0')}:00
         </div>
       ))}
     </div>
@@ -66,14 +66,16 @@ export function DayTimeline({
   onCreate: (start: Date) => void
   onEdit: (b: Block) => void
 }) {
-  const k = dayKey(day)
   const open = new Date(startOfDay(day)).setHours(settings.dayStartHour, 0, 0, 0)
   const close = new Date(startOfDay(day)).setHours(settings.dayEndHour, 0, 0, 0)
   const height = (settings.dayEndHour - settings.dayStartHour) * HOUR_PX
+  const inDay = (x: { start: string; end: string }) => new Date(x.start).getTime() < close && new Date(x.end).getTime() > open
+  const freeFrom = new Date(startOfDay(day)).setHours(settings.freeFromHour ?? settings.dayEndHour, 0, 0, 0)
 
   const items: Item[] = [
-    ...busy.filter((e) => dayKey(e.start) === k).map((e) => ({ kind: 'busy' as const, e })),
-    ...blocks.filter((b) => dayKey(b.start) === k).map((b) => ({ kind: 'block' as const, b })),
+    // everything inside this day's hours, including after midnight when the day ends late
+    ...busy.filter((e) => inDay(e)).map((e) => ({ kind: 'busy' as const, e })),
+    ...blocks.filter((b) => inDay(b)).map((b) => ({ kind: 'block' as const, b })),
   ]
   const spans = items.map((it) => {
     const x = it.kind === 'block' ? it.b : it.e
@@ -97,6 +99,11 @@ export function DayTimeline({
       {Array.from({ length: settings.dayEndHour - settings.dayStartHour }, (_, i) => (
         <div key={i} className="hour-line" style={{ top: i * HOUR_PX }} />
       ))}
+      {freeFrom < close && (
+        <div className="free-zone" style={{ top: y(Math.max(freeFrom, open)), height: y(close) - y(Math.max(freeFrom, open)) }}>
+          פנאי
+        </div>
+      )}
       {items.map((it, i) => {
         const s = spans[i]
         if (s.end <= s.start) return null
