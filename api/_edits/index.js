@@ -4,5 +4,6 @@ import check1 from './2026-12-01-check.js'
 import ipDry2 from './2026-12-02-ip-dry2.js'
 import storage2 from './2026-12-02-storage2.js'
 import continuous from './2026-12-03-continuous.js'
+import nogaps from './2026-12-03-nogaps.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps]
