@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['api/_edits/**']
+permissions:
+  contents: write
 jobs:
   apply:
     runs-on: ubuntu-latest
@@ -16,6 +18,11 @@ jobs:
             if [ "$code" = 200 ]; then
               cat out.json
               echo "::notice title=apply::$(cat out.json)"
+              # keep the result readable for Claude: tag "edit-report" → report.json (tags don't trigger Vercel)
+              mkdir r && cd r && git init -q && cp ../out.json report.json && git add report.json
+              git -c user.name=apply-edits -c user.email=apply-edits@users.noreply.github.com commit -qm "report $GITHUB_SHA"
+              git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/tags/edit-report
+              cd ..
               jq -e '.report | length > 0' out.json > /dev/null || { echo "::error::no edit was applied"; exit 1; }
               exit 0
             fi
