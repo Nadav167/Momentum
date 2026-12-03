@@ -90,9 +90,23 @@ async function upload(user: User) {
       updatedAt: serverTimestamp(),
     })
     useCloud.setState({ state: 'synced', lastSync: Date.now() })
+    scheduleCalendarSync(user)
   } catch {
     useCloud.setState({ state: navigator.onLine ? 'error' : 'offline' })
   }
+}
+
+// After a change is saved, ask the server to copy it to Google Calendar (does nothing if not connected).
+let calTimer: ReturnType<typeof setTimeout> | undefined
+function scheduleCalendarSync(user: User) {
+  clearTimeout(calTimer)
+  calTimer = setTimeout(async () => {
+    try {
+      await fetch('/api/gcal?action=sync', { method: 'POST', headers: { Authorization: 'Bearer ' + (await user.getIdToken()) } })
+    } catch {
+      /* the server's minute check will catch up */
+    }
+  }, 5000)
 }
 
 function start(user: User) {

@@ -1,12 +1,9 @@
-/** App-level actions that combine the store with the scheduling engine / Google Calendar. */
-import { addDays } from 'date-fns'
+/** App-level actions that combine the store with the scheduling engine. */
 import { useStore } from './store'
 import { toast } from './components/Toast'
 import { findRescheduleSlot, planHabitWeek, planTask } from './lib/scheduler'
 import { countInWeek, habitDates } from './lib/habits'
-import { inWeek } from './lib/stats'
 import { dayName, fmtDate, fmtHours, fmtTime, uid, weekStartOf } from './lib/time'
-import * as gcal from './lib/gcal'
 import type { Block } from './types'
 
 const S = () => useStore.getState()
@@ -22,7 +19,6 @@ export function rescheduleBlock(block: Block) {
     end: new Date(slot.end).toISOString(),
     status: 'planned',
     rescheduledFrom: block.id,
-    gcalEventId: undefined,
   }
   s.setStatus(block.id, 'missed') // the original stays "missed" so stats stay honest
   s.addBlocks([copy])
@@ -70,43 +66,7 @@ export function scheduleHabitWeek(habitId: string) {
   )
 }
 
-/** Pull calendar events for [from, from + days) */
-export async function syncCalendar(from: Date, days = 21) {
-  const s = S()
-  const to = addDays(from, days)
-  try {
-    const events = await gcal.fetchBusy(s.settings.googleClientId, from, to)
-    s.setBusy(events, from.toISOString(), to.toISOString())
-    toast(`סונכרנו ${events.length} אירועים מ-Google Calendar`)
-  } catch (e) {
-    toast((e as Error).message, 8000)
-  }
-}
-
-export async function exportWeek(weekStart: Date) {
-  const s = S()
-  const blocks = s.blocks.filter((b) => inWeek(b, weekStart) && b.status !== 'missed')
-  let ok = 0
-  try {
-    for (const b of blocks) {
-      const id = await gcal.exportBlock(s.settings.googleClientId, b)
-      S().updateBlock(b.id, { gcalEventId: id })
-      ok++
-    }
-    toast(`יוצאו ${ok} בלוקים ל-Google Calendar`)
-  } catch (e) {
-    toast(`יוצאו ${ok}/${blocks.length}. ${(e as Error).message}`, 8000)
-  }
-}
-
-export async function deleteBlockEverywhere(block: Block) {
-  const s = S()
-  s.deleteBlock(block.id)
-  if (block.gcalEventId && gcal.isConnected()) {
-    try {
-      await gcal.deleteExported(s.settings.googleClientId, block.gcalEventId)
-    } catch {
-      /* ignore – already gone */
-    }
-  }
+/** Deleting a block also removes it from Google Calendar on the next sync (server side). */
+export function deleteBlockEverywhere(block: Block) {
+  S().deleteBlock(block.id)
 }

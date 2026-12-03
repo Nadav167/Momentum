@@ -9,6 +9,9 @@
  * block moved to a new time notifies again.
  */
 import { admin, fail, hhmm, sendToUser } from './_push.js'
+import { syncChanged } from './_gcal.js'
+
+export const config = { maxDuration: 60 }
 
 export default async function handler(req, res) {
   try {
@@ -50,8 +53,10 @@ export default async function handler(req, res) {
         await metaRef.set({ sent: meta })
       }
     }
+    // and copy any changed blocks to Google Calendar
+    const gcal = process.env.GOOGLE_CLIENT_SECRET ? await syncChanged(db).catch((e) => ({ error: e.message })) : null
     res.setHeader('Cache-Control', 'no-store')
-    res.json({ ok: true, sent })
+    res.json({ ok: true, sent, gcal })
   } catch (e) {
     fail(res, e)
   }

@@ -7,7 +7,6 @@ import { DayTimeline, HourGutter } from '../components/DayTimeline'
 import { useMedia, useNow } from '../components/ui'
 import { plannedMinutesOnDay } from '../lib/scheduler'
 import { DAY_SHORT, fmtDate, fmtHours, weekDays, weekStartOf } from '../lib/time'
-import { exportWeek, syncCalendar } from '../actions'
 
 export function Week() {
   const now = useNow()
@@ -60,16 +59,6 @@ export function Week() {
         >
           היום
         </button>
-        {settings.googleClientId && (
-          <>
-            <button className="btn ghost sm" onClick={() => syncCalendar(weekStart, 14)}>
-              ⟳ סנכרן
-            </button>
-            <button className="btn ghost sm" onClick={() => exportWeek(weekStart)}>
-              ⇪ ייצא
-            </button>
-          </>
-        )}
       </header>
 
       <div className="day-strip">

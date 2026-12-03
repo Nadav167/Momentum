@@ -78,18 +78,13 @@ public/               manifest, service worker, אייקונים
 
 ## Google Calendar
 
-החיבור רץ כולו בדפדפן ואין צורך בשרת. אירועים עם שעה מהיומן הראשי נכנסים כזמן תפוס (מוצגים באפור, והשיבוץ עוקף אותם). אפשר גם לייצא את הבלוקים ליומן.
+הסנכרון רץ בשרת (`api/_gcal.js`, `api/gcal.js`): ב-⚙ ← "חבר יומן גוגל" נותנים הרשאה פעם אחת, ומאז כל הבלוקים
+(בלי ההרצאות, שכבר נמצאות בגוגל מ-Cheesefork) מועתקים ליומן נפרד בשם "מומנטום". הסנכרון רץ אחרי כל שמירה באפליקציה,
+אחרי עריכה בשרת (`/api/apply`) ובבדיקה של כל דקה (`/api/tick`). הטוקן נשמר ב-`users/{uid}/meta/gcal` (רק השרת).
 
-1. ב-[Google Cloud Console](https://console.cloud.google.com/) יוצרים פרויקט ומפעילים את **Google Calendar API**.
-2. ב-**OAuth consent screen**: סוג External, מוסיפים את עצמך כ-Test user.
-3. ב-**Credentials**: Create credentials, OAuth client ID, סוג **Web application**.
-   ב-Authorized JavaScript origins מוסיפים את `http://localhost:5173` ואת כתובת הפריסה.
-4. מדביקים את ה-Client ID בהגדרות (⚙) או שמים אותו ב-`.env.local`:
-   ```
-   VITE_GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com
-   ```
-
-ה-token מחזיק כשעה ונשמר רק בזיכרון, לכן הסנכרון ידני (כפתור ⟳). האירועים האחרונים נשמרים מקומית, כך שהשיבוץ עובד גם בלי חיבור.
+הגדרה חד-פעמית: ב-Google Cloud של הפרויקט momentum-95535 מפעילים את Google Calendar API, מגדירים מסך הסכמה
+(External, במצב In production) ויוצרים OAuth client מסוג Web application עם redirect URI
+`https://momentum-il.vercel.app/api/gcal`. ב-Vercel: `GOOGLE_CLIENT_ID` ו-`GOOGLE_CLIENT_SECRET`.
 
 ## רעיונות להמשך
 

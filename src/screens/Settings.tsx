@@ -2,21 +2,16 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useStore, exportData } from '../store'
 import { Modal } from '../components/ui'
 import { toast } from '../components/Toast'
-import * as gcal from '../lib/gcal'
-import { exportWeek, syncCalendar } from '../actions'
-import { weekStartOf } from '../lib/time'
 import { cloudEnabled, resetPassword, signIn, signOutCloud, useCloud } from '../lib/cloud'
 import { disablePush, enablePush, pushBlocker, pushEnabled, sendTestPush } from '../lib/push'
 
 export function SettingsSheet({ onClose }: { onClose: () => void }) {
   const { settings, updateSettings, importData } = useStore()
-  const [connected, setConnected] = useState(gcal.isConnected())
   const file = useRef<HTMLInputElement>(null)
   const num = (k: 'maxPlannedHoursPerDay' | 'breakMinutes') => ({
     value: settings[k],
     onChange: (e: ChangeEvent<HTMLInputElement>) => updateSettings({ [k]: Number(e.target.value) }),
   })
-  const ws = weekStartOf(new Date(), settings.weekStartsOn)
   const hourLabel = (h: number) => `${String(h % 24).padStart(2, '0')}:00${h >= 24 ? ' בלילה' : ''}`
   const hourSelect = (k: 'dayStartHour' | 'dayEndHour' | 'freeFromHour', from: number, to: number) => (
     <select value={settings[k]} onChange={(e) => updateSettings({ [k]: Number(e.target.value) })}>
@@ -27,16 +22,6 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
       ))}
     </select>
   )
-
-  const connect = async () => {
-    try {
-      await gcal.getToken(settings.googleClientId)
-      setConnected(true)
-      await syncCalendar(ws, 21)
-    } catch (e) {
-      toast((e as Error).message, 8000)
-    }
-  }
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([exportData()], { type: 'application/json' }))
@@ -86,43 +71,7 @@ export function SettingsSheet({ onClose }: { onClose: () => void }) {
           </select>
         </label>
 
-        <h3 className="section-title">Google Calendar</h3>
-        <label>
-          OAuth Client ID
-          <input
-            dir="ltr"
-            value={settings.googleClientId}
-            onChange={(e) => updateSettings({ googleClientId: e.target.value.trim() })}
-            onBlur={() => settings.googleClientId && gcal.loadGis().catch(() => {})}
-            placeholder="xxxx.apps.googleusercontent.com"
-          />
-        </label>
-        <p className="small muted">איך משיגים Client ID: ראה README. האירועים שלך נכנסים כזמן תפוס, ואפשר לייצא אליו את הבלוקים.</p>
-        <div className="actions">
-          {connected ? (
-            <>
-              <button className="btn primary sm" onClick={() => syncCalendar(ws, 21)}>
-                סנכרן 3 שבועות
-              </button>
-              <button className="btn ghost sm" onClick={() => exportWeek(ws)}>
-                ייצא את השבוע
-              </button>
-              <button
-                className="btn ghost sm danger-text"
-                onClick={() => {
-                  gcal.disconnect()
-                  setConnected(false)
-                }}
-              >
-                נתק
-              </button>
-            </>
-          ) : (
-            <button className="btn primary sm" disabled={!settings.googleClientId} onClick={connect}>
-              התחבר ל-Google Calendar
-            </button>
-          )}
-        </div>
+        {cloudEnabled && <GoogleCalendar />}
 
         <h3 className="section-title">גיבוי</h3>
         <p className="small muted">הנתונים נשמרים במכשיר הזה בלבד. כדאי לייצא גיבוי מדי פעם.</p>
@@ -202,16 +151,38 @@ function CloudAccount() {
     <>
       <h3 className="section-title">חשבון וסנכרון</h3>
       <p className="small muted">התחבר כדי שהנתונים יישמרו בענן ויסתנכרנו בין הטלפון למחשב.</p>
-      <input dir="ltr" type="email" autoComplete="email" placeholder="email@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <input dir="ltr" type="password" autoComplete="current-password" placeholder="סיסמה" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <input
+        dir="ltr"
+        type="email"
+        autoComplete="email"
+        placeholder="email@example.com"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <input
+        dir="ltr"
+        type="password"
+        autoComplete="current-password"
+        placeholder="סיסמה"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
       <div className="actions">
         <button className="btn primary sm" disabled={busy || !email || !password} onClick={() => run(() => signIn(email, password, false))}>
           התחבר
         </button>
-        <button className="btn ghost sm" disabled={busy || !email || !password} onClick={() => run(() => signIn(email, password, true), 'החשבון נוצר')}>
+        <button
+          className="btn ghost sm"
+          disabled={busy || !email || !password}
+          onClick={() => run(() => signIn(email, password, true), 'החשבון נוצר')}
+        >
           צור חשבון
         </button>
-        <button className="btn ghost sm" disabled={busy || !email} onClick={() => run(() => resetPassword(email), 'נשלח מייל לאיפוס סיסמה')}>
+        <button
+          className="btn ghost sm"
+          disabled={busy || !email}
+          onClick={() => run(() => resetPassword(email), 'נשלח מייל לאיפוס סיסמה')}
+        >
           שכחתי סיסמה
         </button>
       </div>
@@ -278,6 +249,108 @@ function Notifications() {
             )}
           </div>
         </>
+      )}
+    </>
+  )
+}
+
+interface GcalStatus {
+  connected: boolean
+  lastSync?: number | null
+  events?: number
+  error?: string | null
+}
+
+async function gcalCall(action: string) {
+  const user = useCloud.getState().user
+  if (!user) throw new Error('צריך להתחבר לחשבון')
+  const r = await fetch(`/api/gcal?action=${action}`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + (await user.getIdToken()) },
+  })
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(j.error ?? 'משהו השתבש')
+  return j
+}
+
+function GoogleCalendar() {
+  const { user } = useCloud()
+  const [st, setSt] = useState<GcalStatus | null>(null)
+  const [busy, setBusy] = useState(false)
+  const load = () => gcalCall('status').then(setSt, () => setSt({ connected: false, error: 'השרת לא זמין' }))
+  useEffect(() => {
+    if (user) load()
+  }, [user])
+  if (!user) return null
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true)
+    try {
+      await fn()
+    } catch (e) {
+      toast((e as Error).message, 7000)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <h3 className="section-title">יומן גוגל</h3>
+      <p className="small muted">כל הבלוקים נכנסים לבד ליומן נפרד בשם "מומנטום" בחשבון הגוגל שלך, וכל שינוי כאן מתעדכן שם תוך דקה.</p>
+      {st?.connected ? (
+        <>
+          <p className="small">
+            {st.error
+              ? `⚠️ ${st.error}`
+              : `מחובר ✓ ${st.events ?? 0} בלוקים ביומן` +
+                (st.lastSync
+                  ? ` · עודכן ב-${new Date(st.lastSync).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}`
+                  : '')}
+          </p>
+          <div className="actions">
+            <button
+              className="btn ghost sm"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await gcalCall('sync')
+                  await load()
+                  toast('היומן עודכן')
+                })
+              }
+            >
+              עדכן עכשיו
+            </button>
+            <button
+              className="btn ghost sm danger-text"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await gcalCall('disconnect')
+                  await load()
+                  toast('היומן נותק והיומן "מומנטום" נמחק')
+                })
+              }
+            >
+              נתק
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="actions">
+          <button
+            className="btn primary sm"
+            disabled={busy || !st}
+            onClick={() =>
+              run(async () => {
+                location.href = (await gcalCall('start')).url
+              })
+            }
+          >
+            חבר יומן גוגל
+          </button>
+        </div>
       )}
     </>
   )

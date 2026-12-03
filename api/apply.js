@@ -10,6 +10,9 @@
 import { FieldValue } from 'firebase-admin/firestore'
 import { admin, fail } from './_push.js'
 import edits from './_edits/index.js'
+import { syncUser } from './_gcal.js'
+
+export const config = { maxDuration: 60 }
 
 export const localDay = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' })
 
@@ -40,6 +43,11 @@ export default async function handler(req, res) {
         tx.set(metaRef, { applied: done })
         report.push({ user: u.id.slice(0, 6), notes })
       })
+    }
+    // copy the result to Google Calendar right away
+    for (const r of report) {
+      const uid = users.docs.find((d) => d.id.startsWith(r.user)).id
+      if (process.env.GOOGLE_CLIENT_SECRET) r.gcal = await syncUser(db, uid).catch((e) => ({ error: e.message }))
     }
     res.setHeader('Cache-Control', 'no-store')
     res.json({ ok: true, report })

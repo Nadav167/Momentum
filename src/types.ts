@@ -96,7 +96,6 @@ export interface Settings {
   /** minutes of breathing room kept around every block / event */
   breakMinutes: number
   weekStartsOn: 0 | 1
-  googleClientId: string
   /** minutes before a planned block to send a notification; 0 = none */
   notifyMinutes: number
 }
@@ -114,6 +113,5 @@ export const DEFAULT_SETTINGS: Settings = {
   maxPlannedHoursPerDay: 7,
   breakMinutes: 10,
   weekStartsOn: 0,
-  googleClientId: import.meta.env?.VITE_GOOGLE_CLIENT_ID ?? '',
   notifyMinutes: 10,
 }

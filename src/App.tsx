@@ -7,9 +7,7 @@ import { Streaks } from './screens/Streaks'
 import { Habits } from './screens/Habits'
 import { Review } from './screens/Review'
 import { SettingsSheet } from './screens/Settings'
-import { Toasts } from './components/Toast'
-import { useStore } from './store'
-import { loadGis } from './lib/gcal'
+import { Toasts, toast } from './components/Toast'
 import { useCloud } from './lib/cloud'
 
 const TABS = [
@@ -26,7 +24,6 @@ type Tab = (typeof TABS)[number]['id'] | 'tasks'
 export default function App() {
   const [tab, setTab] = useState<Tab>(() => (location.hash.slice(1) as Tab) || 'today')
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const clientId = useStore((s) => s.settings.googleClientId)
   const sync = useCloud((s) => s.state)
 
   useEffect(() => {
@@ -40,10 +37,13 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [tab])
 
-  // preload Google's script so the consent popup opens directly from the click
+  // back from connecting Google Calendar
   useEffect(() => {
-    if (clientId) loadGis().catch(() => {})
-  }, [clientId])
+    const r = new URLSearchParams(location.search).get('gcal')
+    if (!r) return
+    toast(r === 'ok' ? 'יומן גוגל חובר ✓ הבלוקים נכנסים ליומן "מומנטום"' : r === 'denied' ? 'החיבור ליומן גוגל בוטל' : 'החיבור ליומן גוגל נכשל, נסה שוב', 6000)
+    history.replaceState(null, '', location.pathname + location.hash)
+  }, [])
 
   return (
     <div className="app">
