@@ -9,7 +9,7 @@
  *
  * Sync runs: right after the app uploads a change (POST /api/gcal?action=sync), after a server edit
  * (/api/apply), and from /api/tick when the data changed since the last sync.
- * Needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET (an OAuth "Web application" client) in Vercel.
+ * Needs GOOGLE_CLIENT_SECRET (OAuth "Web application" client "Momentum calendar sync") in Vercel.
  */
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { FieldValue } from 'firebase-admin/firestore'
@@ -21,9 +21,10 @@ const TZ = 'Asia/Jerusalem'
 const DAY = 86_400_000
 
 function creds() {
-  const id = process.env.GOOGLE_CLIENT_ID
+  // the client id is public (it appears in Google's consent URL); the secret only lives in Vercel
+  const id = process.env.GOOGLE_CLIENT_ID || '478731766177-ts3ggo4b8e8hksch1ttoub5q6uu8fkgb.apps.googleusercontent.com'
   const secret = process.env.GOOGLE_CLIENT_SECRET
-  if (!id || !secret) throw Object.assign(new Error('Google Calendar is not set up on the server yet'), { status: 503 })
+  if (!secret) throw Object.assign(new Error('Google Calendar is not set up on the server yet'), { status: 503 })
   return { id, secret }
 }
 
