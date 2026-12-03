@@ -170,10 +170,10 @@ export async function syncUser(db, uid, { force = false } = {}) {
   const startedAt = Date.now()
   const events = { ...(meta.events ?? {}) }
   const counts = { added: 0, updated: 0, removed: 0 }
+  let calendarId = meta.calendarId
   try {
     const { access_token } = await refresh(meta.refreshToken)
     const g = client(access_token)
-    let calendarId = meta.calendarId
     if (calendarId) {
       try {
         await g('GET', `/calendars/${encodeURIComponent(calendarId)}`)
@@ -185,7 +185,7 @@ export async function syncUser(db, uid, { force = false } = {}) {
     }
     if (!calendarId) {
       calendarId = (await g('POST', '/calendars', { summary: CAL_NAME, timeZone: TZ })).id
-      await g('POST', '/users/me/calendarList', { id: calendarId, colorId: '9' }).catch(() => {})
+      await ref.update({ calendarId }) // saved at once, so a failed first sync doesn't leave an orphan calendar
     }
     const cal = `/calendars/${encodeURIComponent(calendarId)}/events`
     const want = wanted(JSON.parse(claim.raw ?? '{"blocks":[]}'), startedAt)
@@ -243,6 +243,7 @@ export async function syncUser(db, uid, { force = false } = {}) {
   } catch (e) {
     const revoked = e.google === 'invalid_grant'
     await ref.update({
+      ...(calendarId && { calendarId }),
       events,
       syncingAt: FieldValue.delete(),
       error: revoked ? 'החיבור לגוגל בוטל, צריך להתחבר מחדש' : String(e.message).slice(0, 200),
