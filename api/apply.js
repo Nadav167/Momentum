@@ -10,7 +10,8 @@
 import { FieldValue } from 'firebase-admin/firestore'
 import { admin, fail } from './_push.js'
 import edits from './_edits/index.js'
-import { syncUser } from './_gcal.js'
+import { syncUser, withGoogle } from './_gcal.js'
+import gcalOps from './_gcal_ops/index.js'
 
 export const config = { maxDuration: 60 }
 
@@ -43,6 +44,19 @@ export default async function handler(req, res) {
         tx.set(metaRef, { applied: done })
         report.push({ user: u.id.slice(0, 6), notes })
       })
+    }
+    // one-off Google Calendar maintenance (each runs once per user)
+    for (const u of users.docs) {
+      const ref = db.doc(`users/${u.id}/meta/gcalOps`)
+      const done = (await ref.get()).data()?.applied ?? {}
+      for (const op of gcalOps) {
+        if (done[op.id]) continue
+        const notes = await withGoogle(db, u.id, (g, meta) => op.run(g, meta)).catch((e) => [`error: ${e.message}`])
+        if (!notes) continue
+        done[op.id] = Date.now()
+        report.push({ user: u.id.slice(0, 6), notes: [`${op.id}: ${notes.join('; ')}`] })
+      }
+      await ref.set({ applied: done })
     }
     // copy the result to Google Calendar right away
     for (const r of report) {

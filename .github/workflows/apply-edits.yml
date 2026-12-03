@@ -3,7 +3,7 @@ name: apply-edits
 on:
   push:
     branches: [main]
-    paths: ['api/_edits/**']
+    paths: ['api/_edits/**', 'api/_gcal_ops/**']
 permissions:
   contents: write
 jobs:

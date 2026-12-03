@@ -263,3 +263,11 @@ export async function syncChanged(db) {
   }
   return out
 }
+
+/** Runs fn(g, meta) with a Calendar API client for this user (for one-off maintenance in api/_gcal_ops). */
+export async function withGoogle(db, uid, fn) {
+  const meta = (await metaRef(db, uid).get()).data()
+  if (!meta?.refreshToken) return null
+  const { access_token } = await refresh(meta.refreshToken)
+  return fn(client(access_token), meta)
+}
