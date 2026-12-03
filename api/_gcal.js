@@ -69,17 +69,27 @@ async function token(params) {
 export const exchangeCode = (code) => token({ code, redirect_uri: REDIRECT, grant_type: 'authorization_code' })
 const refresh = (refresh_token) => token({ refresh_token, grant_type: 'refresh_token' })
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+/** Calendar API calls; Google limits how fast one calendar can be written to, so on "rate limit" wait and retry. */
 function client(accessToken) {
   return async (method, path, body) => {
-    const r = await fetch(`https://www.googleapis.com/calendar/v3${path}`, {
-      method,
-      headers: { Authorization: `Bearer ${accessToken}`, ...(body && { 'Content-Type': 'application/json' }) },
-      body: body && JSON.stringify(body),
-    })
-    if (r.status === 204) return null
-    const j = await r.json().catch(() => null)
-    if (!r.ok) throw Object.assign(new Error(`google ${method} ${path}: ${r.status} ${j?.error?.message ?? ''}`), { status: r.status })
-    return j
+    for (let attempt = 0; ; attempt++) {
+      const r = await fetch(`https://www.googleapis.com/calendar/v3${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${accessToken}`, ...(body && { 'Content-Type': 'application/json' }) },
+        body: body && JSON.stringify(body),
+      })
+      if (r.status === 204) return null
+      const j = await r.json().catch(() => null)
+      if (r.ok) return j
+      const limited = r.status === 429 || (r.status === 403 && /rate ?limit/i.test(JSON.stringify(j?.error ?? '')))
+      if (limited && attempt < 5) {
+        await sleep(1000 * 2 ** attempt + Math.random() * 500)
+        continue
+      }
+      throw Object.assign(new Error(`google ${method} ${path}: ${r.status} ${j?.error?.message ?? ''}`), { status: r.status, limited })
+    }
   }
 }
 
@@ -93,7 +103,8 @@ export async function connect(db, uid, code) {
   const refreshToken = t.refresh_token ?? old.refreshToken
   if (!refreshToken) throw new Error('Google did not return a refresh token')
   await ref.set({ ...old, refreshToken, connectedAt: Date.now(), error: FieldValue.delete() }, { merge: true })
-  return syncUser(db, uid, { force: true })
+  // the first copy can take a few rounds; connecting itself has succeeded either way
+  return syncUser(db, uid, { force: true }).catch((e) => ({ error: e.message }))
 }
 
 export async function disconnect(db, uid) {
@@ -207,8 +218,18 @@ export async function syncUser(db, uid, { force = false } = {}) {
           delete events[id]
           counts.removed++
         })
-    // a few at a time, and stop early rather than run past the function's time limit
-    for (let i = 0; i < jobs.length && Date.now() - startedAt < 45_000; i += 6) await Promise.all(jobs.slice(i, i + 6).map((j) => j()))
+    // one at a time and gently (a new calendar takes writes slowly); stop before the function's time limit,
+    // the next sync carries on from where this one stopped
+    for (const job of jobs) {
+      if (Date.now() - startedAt > 45_000) break
+      try {
+        await job()
+      } catch (e) {
+        if (!e.limited) throw e
+        break // still limited after retries: leave the rest for the next sync
+      }
+      await sleep(250)
+    }
     // if it was cut short, lastSync stays behind so the next run continues
     const complete = Object.keys(want).every((id) => events[id]?.hash === want[id].hash) && Object.keys(events).every((id) => want[id])
     await ref.update({
