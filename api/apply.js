@@ -18,6 +18,8 @@ export const config = { maxDuration: 60 }
 export const localDay = (iso) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' })
 
 export default async function handler(req, res) {
+  // the re-arranging code works in local time, like the app on his phone
+  process.env.TZ = 'Asia/Jerusalem'
   try {
     const want = String(req.query?.sha ?? '')
     const have = process.env.VERCEL_GIT_COMMIT_SHA ?? ''

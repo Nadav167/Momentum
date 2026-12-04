@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { completeTask } from '../actions'
 import { addDays, format } from 'date-fns'
 import { useStore } from '../store'
 import type { Task } from '../types'
@@ -84,8 +85,8 @@ function TaskRow({ task, now, expanded, onToggleOpen }: { task: Task; now: Date;
   const deadline = fromDayKey(task.deadline)
 
   const toggleTask = () => {
-    setTaskDone(task.id, !task.done)
-    if (!task.done) toast(`✓ ${task.title}`)
+    if (task.done) setTaskDone(task.id, false)
+    else completeTask(task.id, `✓ ${task.title}`)
   }
 
   const toggle = (itemId: string) => {
@@ -93,8 +94,7 @@ function TaskRow({ task, now, expanded, onToggleOpen }: { task: Task; now: Date;
     toggleItem(task.id, itemId)
     // last open item checked → the whole task is done
     if (!item.done && !task.done && doneItems + 1 === items.length) {
-      setTaskDone(task.id, true)
-      toast(`🎉 סיימת את "${task.title}"`)
+      completeTask(task.id, `🎉 סיימת את "${task.title}"`)
     }
   }
 

@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
+import { completeTask } from '../actions'
 import { addDays, differenceInCalendarDays, format, startOfDay } from 'date-fns'
 import { useStore } from '../store'
 import { CATEGORIES, type Category, type Task } from '../types'
@@ -34,7 +35,7 @@ export function Tasks() {
       )}
 
       {active.map((t) => (
-        <TaskCard key={t.id} task={t} now={now} blocks={blocks} onDone={() => setTaskDone(t.id, true)} onDelete={() => deleteTask(t.id)} />
+        <TaskCard key={t.id} task={t} now={now} blocks={blocks} onDone={() => completeTask(t.id, `✓ ${t.title}`)} onDelete={() => deleteTask(t.id)} />
       ))}
       {!active.length && !adding && <Empty>אין דדליינים פתוחים 🎉</Empty>}
 

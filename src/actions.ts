@@ -2,6 +2,7 @@
 import { useStore } from './store'
 import { toast } from './components/Toast'
 import { findRescheduleSlot, planHabitWeek, planTask } from './lib/scheduler'
+import { replan } from './lib/replan'
 import { countInWeek, habitDates } from './lib/habits'
 import { dayName, fmtDate, fmtHours, fmtTime, uid, weekStartOf } from './lib/time'
 import type { Block } from './types'
@@ -69,4 +70,23 @@ export function scheduleHabitWeek(habitId: string) {
 /** Deleting a block also removes it from Google Calendar on the next sync (server side). */
 export function deleteBlockEverywhere(block: Block) {
   S().deleteBlock(block.id)
+}
+
+/** Re-arranges the coming homework blocks (see lib/replan). Returns a short summary for a toast, or ''. */
+export function rearrange(): string {
+  const s = S()
+  const r = replan(s.blocks, s.busy, s.tasks, s.settings, new Date())
+  if (r.removed || r.moved) s.setBlocks(r.blocks)
+  const parts = []
+  if (r.removed) parts.push(`נמחקו ${r.removed} בלוקים שכבר לא צריך`)
+  if (r.moved) parts.push(`${r.moved} בלוקים סודרו מחדש`)
+  if (r.unplaced.length) parts.push(`⚠️ לא מצאתי מקום ל-${r.unplaced.length}`)
+  return parts.join(' · ')
+}
+
+/** Marks a task done, removes its leftover blocks and re-arranges the rest of the week. */
+export function completeTask(taskId: string, message: string) {
+  S().setTaskDone(taskId, true)
+  const summary = rearrange()
+  toast(summary ? `${message} · ${summary}` : message, summary ? 6000 : 3000)
 }

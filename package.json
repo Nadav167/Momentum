@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "TZ=Asia/Jerusalem vitest run"
+    "test": "TZ=Asia/Jerusalem vitest run",
+    "build:api": "rolldown api/_replan.entry.ts --format esm --platform node --file api/_replan.js && sed -i \"1i // GENERATED from src/lib/replan.ts by npm run build:api – do not edit\" api/_replan.js"
   },
   "dependencies": {
     "date-fns": "^4.4.0",

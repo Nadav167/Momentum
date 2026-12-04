@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { rearrange } from '../actions'
+import { toast } from '../components/Toast'
 import { addDays, isSameDay } from 'date-fns'
 import { useStore } from '../store'
 import type { Block } from '../types'
@@ -58,6 +60,13 @@ export function Week() {
           }}
         >
           היום
+        </button>
+        <button
+          className="btn ghost sm"
+          title="מסדר מחדש את בלוקי שיעורי הבית: ימים א׳–ה׳ אחר הצהריים קודם, בלי רווחים"
+          onClick={() => toast(rearrange() || 'הלו״ז כבר מסודר 👌')}
+        >
+          ⇅ סדר מחדש
         </button>
       </header>
 

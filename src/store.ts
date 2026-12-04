@@ -33,6 +33,8 @@ interface State {
   updateTask: (id: string, patch: Partial<Task>) => void
   deleteTask: (id: string) => void
   setTaskDone: (id: string, done: boolean) => void
+  /** replace the blocks with a re-arranged set (see lib/replan) */
+  setBlocks: (blocks: Block[]) => void
   addItem: (taskId: string, text: string) => void
   toggleItem: (taskId: string, itemId: string) => void
   deleteItem: (taskId: string, itemId: string) => void
@@ -108,6 +110,7 @@ export const useStore = create<State>()(
           blocks: s.blocks.filter((b) => !(b.taskId === id && isFuturePlanned(b))),
         })),
 
+      setBlocks: (blocks) => set({ blocks }),
       setTaskDone: (id, done) =>
         set((s) => ({
           tasks: s.tasks.map((t) => (t.id === id ? { ...t, done, doneAt: done ? new Date().toISOString() : undefined } : t)),
