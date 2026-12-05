@@ -1,7 +1,8 @@
 /**
  * Re-arranging the homework blocks (runs when a task is marked done, or from "סדר מחדש").
  *
- * 1. Blocks still planned for tasks that are done are removed.
+ * 1. Blocks still planned for tasks that are done are removed, and so are blocks whose checklist
+ *    items are all checked (see lib/links); one already under way is marked done instead.
  * 2. Every coming homework block (has a taskId, still planned, not a Zoom session, starts at least
  *    10 minutes from now) is lifted out and placed again, most urgent task first, keeping the order of
  *    each task's blocks and their lengths and titles. Everything else stays put: lectures, gym,
@@ -19,6 +20,7 @@ import { addDays, differenceInCalendarDays, startOfDay } from 'date-fns'
 import type { Block, BusyEvent, Settings, Task } from '../types'
 import { freeSlotsInDay, type Interval } from './scheduler'
 import { dayKey, fromDayKey, MIN } from './time'
+import { itemsAllDone } from './links'
 
 export interface ReplanResult {
   blocks: Block[]
@@ -45,9 +47,21 @@ export function replan(blocks: Block[], busy: BusyEvent[], tasks: Task[], settin
   const done = new Set(tasks.filter((t) => t.done).map((t) => t.id))
   const open = new Set(tasks.filter((t) => !t.done).map((t) => t.id))
 
-  // 1. leftovers of finished tasks
-  const kept = blocks.filter((b) => !(b.taskId && done.has(b.taskId) && b.status === 'planned' && new Date(b.end).getTime() > now))
-  const removed = blocks.length - kept.length
+  // 1. leftovers of finished tasks and of finished questions
+  const taskById = new Map(tasks.map((t) => [t.id, t]))
+  const finished = (b: Block) => {
+    if (!b.taskId || b.status !== 'planned' || Date.parse(b.end) <= now) return false
+    if (done.has(b.taskId)) return true
+    const t = taskById.get(b.taskId)
+    return !!t?.items?.length && itemsAllDone(b, t.items)
+  }
+  let removed = 0
+  const kept: Block[] = []
+  for (const b of blocks) {
+    if (!finished(b)) kept.push(b)
+    else if (Date.parse(b.start) < now) kept.push({ ...b, status: 'done' }) // under way: count it as done
+    else removed++
+  }
 
   // 2. lift the movable blocks out
   const movable = kept.filter((b) => isMovable(b, now, open))

@@ -56,3 +56,20 @@ describe('replan', () => {
     expect(r.moved).toBe(0)
   })
 })
+
+describe('replan after ticking a question', () => {
+  it('removes the blocks of checked questions only', () => {
+    const t: Task = { ...task('T', '2026-12-20'), items: [
+      { id: '1', text: 'שאלה 1', done: true },
+      { id: '2', text: 'שאלה 2', done: false },
+    ] }
+    const blocks = [
+      block('b1', 'T', '2026-12-07T12:00', '2026-12-07T14:00', { title: 'מטלה – שאלה 1' }),
+      block('b2', 'T', '2026-12-08T12:00', '2026-12-08T14:00', { title: 'מטלה – שאלה 2' }),
+      block('b12', 'T', '2026-12-09T12:00', '2026-12-09T14:00', { title: 'מטלה – שאלות 1–2' }),
+    ]
+    const r = replan(blocks, [], [t], settings, now)
+    expect(r.blocks.map((b) => b.id).sort()).toEqual(['b12', 'b2'])
+    expect(r.removed).toBe(1)
+  })
+})

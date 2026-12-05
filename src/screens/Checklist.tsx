@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { completeTask } from '../actions'
+import { completeTask, rearrange } from '../actions'
 import { addDays, format } from 'date-fns'
 import { useStore } from '../store'
 import type { Task } from '../types'
@@ -95,6 +95,10 @@ function TaskRow({ task, now, expanded, onToggleOpen }: { task: Task; now: Date;
     // last open item checked → the whole task is done
     if (!item.done && !task.done && doneItems + 1 === items.length) {
       completeTask(task.id, `🎉 סיימת את "${task.title}"`)
+    } else if (!item.done) {
+      // a question done: its blocks go and the rest is re-arranged
+      const summary = rearrange()
+      if (summary) toast(`✓ ${item.text} · ${summary}`, 6000)
     }
   }
 

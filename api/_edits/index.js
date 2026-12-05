@@ -8,5 +8,6 @@ import nogaps from './2026-12-03-nogaps.js'
 import svAfternoon from './2026-12-03-sv-afternoon.js'
 import replan1 from './2026-12-04-replan.js'
 import mlMonday from './2026-12-05-ml-monday.js'
+import items1 from './2026-12-05-items.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1]

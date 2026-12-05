@@ -2396,11 +2396,56 @@ function freeSlotsInDay(day, taken, settings, notBefore) {
 	});
 	return out.filter((s) => s.end - s.start >= STEP);
 }
+// src/lib/links.ts
+const LETTERS = "אבגדהוזחטיכלמנסעפצקרשת";
+/** question numbers: "שאלה 3", "שאלות 1–2", "שאלות 1 ו-4" */
+function questions(text) {
+	const out = /* @__PURE__ */ new Set();
+	for (const m of text.matchAll(/שאל(?:ה|ות)\s*(\d+)(?:\s*[–-]\s*(\d+))?(?:\s*ו-?\s*(\d+))?/g)) {
+		const a = Number(m[1]);
+		const b = m[2] ? Number(m[2]) : a;
+		for (let n = a; n <= b; n++) out.add(n);
+		if (m[3]) out.add(Number(m[3]));
+	}
+	return [...out];
+}
+/** sub-question letters: "א–ג", "(סעיפים א׳–ב׳)", "(חלק א׳)" */
+function letters(text) {
+	const out = /* @__PURE__ */ new Set();
+	const clean = text.replace(/[׳']/g, "");
+	for (const m of clean.matchAll(/(?:^|[\s(])([א-ת])\s*[–-]\s*([א-ת])(?=$|[\s)])/g)) {
+		const a = LETTERS.indexOf(m[1]);
+		const b = LETTERS.indexOf(m[2]);
+		if (a >= 0 && b >= a) for (let i = a; i <= b; i++) out.add(LETTERS[i]);
+	}
+	const part = clean.match(/(?:חלק|סעיף)\s+([א-ת])(?=$|[\s)])/);
+	if (part) out.add(part[1]);
+	return out;
+}
+const KEYWORDS = [[/הקלדה/, /הקלדה/], [/הגשה|הגשת/, /הגשה|הגשת/]];
+function linkedItems(block, items) {
+	const qs = questions(block.title);
+	const ls = letters(block.title);
+	return items.filter((it) => {
+		const iq = questions(it.text);
+		if (qs.length && iq.length && iq.some((q) => qs.includes(q))) {
+			const il = letters(it.text);
+			return !ls.size || !il.size || [...il].some((l) => ls.has(l));
+		}
+		return !iq.length && KEYWORDS.some(([inBlock, inItem]) => inBlock.test(block.title) && inItem.test(it.text));
+	});
+}
+/** true when the block is for specific items and all of them are checked */
+const itemsAllDone = (block, items) => {
+	const linked = linkedItems(block, items);
+	return linked.length > 0 && linked.every((i) => i.done);
+};
 // src/lib/replan.ts
 /**
 * Re-arranging the homework blocks (runs when a task is marked done, or from "סדר מחדש").
 *
-* 1. Blocks still planned for tasks that are done are removed.
+* 1. Blocks still planned for tasks that are done are removed, and so are blocks whose checklist
+*    items are all checked (see lib/links); one already under way is marked done instead.
 * 2. Every coming homework block (has a taskId, still planned, not a Zoom session, starts at least
 *    10 minutes from now) is lifted out and placed again, most urgent task first, keeping the order of
 *    each task's blocks and their lengths and titles. Everything else stays put: lectures, gym,
@@ -2426,8 +2471,21 @@ function replan(blocks, busy, tasks, settings, nowDate) {
 	const now = nowDate.getTime();
 	const done = new Set(tasks.filter((t) => t.done).map((t) => t.id));
 	const open = new Set(tasks.filter((t) => !t.done).map((t) => t.id));
-	const kept = blocks.filter((b) => !(b.taskId && done.has(b.taskId) && b.status === "planned" && new Date(b.end).getTime() > now));
-	const removed = blocks.length - kept.length;
+	const taskById = new Map(tasks.map((t) => [t.id, t]));
+	const finished = (b) => {
+		if (!b.taskId || b.status !== "planned" || Date.parse(b.end) <= now) return false;
+		if (done.has(b.taskId)) return true;
+		const t = taskById.get(b.taskId);
+		return !!t?.items?.length && itemsAllDone(b, t.items);
+	};
+	let removed = 0;
+	const kept = [];
+	for (const b of blocks) if (!finished(b)) kept.push(b);
+	else if (Date.parse(b.start) < now) kept.push({
+		...b,
+		status: "done"
+	});
+	else removed++;
 	const movable = kept.filter((b) => isMovable(b, now, open));
 	const fixed = kept.filter((b) => !isMovable(b, now, open));
 	const taken = [...fixed.filter((b) => b.status !== "missed").map((b) => ({
