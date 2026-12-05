@@ -21,6 +21,8 @@ export interface Block {
   status: BlockStatus
   taskId?: string
   habitId?: string
+  /** set by hand ("I want it exactly here"): re-arranging never moves it */
+  pinned?: boolean
   /** id of the missed block this one replaces */
   rescheduledFrom?: string
   /** id of the event this block was exported to in Google Calendar */

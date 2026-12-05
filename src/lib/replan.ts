@@ -5,7 +5,7 @@
  * 2. Every coming homework block (has a taskId, still planned, not a Zoom session, starts at least
  *    10 minutes from now) is lifted out and placed again, most urgent task first, keeping the order of
  *    each task's blocks and their lengths and titles. Everything else stays put: lectures, gym,
- *    recordings, Zoom sessions, blocks already done.
+ *    recordings, Zoom sessions, blocks already done, and blocks placed by hand (pinned).
  * 3. Where a block goes, in order of preference:
  *    - Sunday–Thursday from 12:00 before Friday/Saturday, and afternoons before mornings
  *      (Friday, Saturday and mornings only when nothing else fits before the deadline);
@@ -38,7 +38,7 @@ const less = (a: number[], b: number[]) => {
 const LEAD = 10 * MIN
 
 export const isMovable = (b: Block, now: number, open: Set<string>) =>
-  !!b.taskId && open.has(b.taskId) && b.status === 'planned' && !b.title.includes('זום') && new Date(b.start).getTime() >= now + LEAD
+  !!b.taskId && open.has(b.taskId) && b.status === 'planned' && !b.pinned && !b.title.includes('זום') && new Date(b.start).getTime() >= now + LEAD
 
 export function replan(blocks: Block[], busy: BusyEvent[], tasks: Task[], settings: Settings, nowDate: Date): ReplanResult {
   const now = nowDate.getTime()
