@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { DateField } from '../components/DateField'
 import { completeTask, rearrange } from '../actions'
 import { addDays, format } from 'date-fns'
 import { useStore } from '../store'
@@ -198,7 +199,7 @@ function QuickAdd() {
   return (
     <form className="quick-add card" onSubmit={submit}>
       <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="משימה חדשה…" />
-      <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} aria-label="דדליין" />
+      <DateField value={deadline} onChange={setDeadline} label="דדליין" />
       <button className="btn primary sm" type="submit" aria-label="הוסף">
         +
       </button>

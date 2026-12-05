@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
+import { DateField } from '../components/DateField'
 import { format, startOfDay } from 'date-fns'
 import { useStore } from '../store'
 import type { StreakHabit } from '../types'
@@ -160,7 +161,7 @@ function StreakForm({ onDone }: { onDone: () => void }) {
           ))}
         </div>
       </label>
-      {when === 'custom' && <input type="datetime-local" value={custom} onChange={(e) => setCustom(e.target.value)} />}
+      {when === 'custom' && <DateField withTime value={custom} onChange={setCustom} />}
       <p className="small muted">הספירה רצה לבד. אם מעדת, לוחצים "מעדתי": הרצף מתחיל מחדש, והשיא נשמר.</p>
       <div className="actions">
         <button className="btn primary" type="submit">

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { DateField } from './DateField'
 import { format, parseISO } from 'date-fns'
 import { useStore } from '../store'
 import type { Block, Category } from '../types'
@@ -19,7 +20,6 @@ export function BlockForm({ block, start, onClose }: { block?: Block; start?: Da
   const [time, setTime] = useState(format(initialStart, 'HH:mm'))
   const [minutes, setMinutes] = useState(block ? durationMin(block) : 60)
   const [category, setCategory] = useState<Category>(block?.category ?? 'study')
-  const [note, setNote] = useState(block?.note ?? '')
 
   const save = (e: FormEvent) => {
     e.preventDefault()
@@ -30,7 +30,6 @@ export function BlockForm({ block, start, onClose }: { block?: Block; start?: Da
       start: s.toISOString(),
       end: new Date(s.getTime() + minutes * 60_000).toISOString(),
       category,
-      note: note.trim() || undefined,
     }
     if (block) updateBlock(block.id, fields)
     else addBlocks([{ ...fields, id: uid(), status: 'planned' }])
@@ -46,11 +45,11 @@ export function BlockForm({ block, start, onClose }: { block?: Block; start?: Da
           מה עושים?
           <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="למשל: תרגיל 3 באלגוריתמים" />
         </label>
-        <div className="row when">
-          <label>
-            יום
-            <input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
-          </label>
+        <label>
+          יום
+          <DateField value={day} onChange={setDay} />
+        </label>
+        <div className="row">
           <label>
             שעה
             <input type="time" step={900} value={time} onChange={(e) => setTime(e.target.value)} />
@@ -67,10 +66,6 @@ export function BlockForm({ block, start, onClose }: { block?: Block; start?: Da
           </label>
         </div>
         <CategoryPicker value={category} onChange={setCategory} />
-        <label>
-          הצעד הראשון (לא חובה)
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="מה הדבר הראשון שתעשה כשהבלוק מתחיל?" />
-        </label>
         <div className="actions">
           <button className="btn primary" type="submit">
             שמור

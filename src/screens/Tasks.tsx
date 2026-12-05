@@ -1,4 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
+import { DateField } from '../components/DateField'
 import { completeTask } from '../actions'
 import { addDays, differenceInCalendarDays, format, startOfDay } from 'date-fns'
 import { useStore } from '../store'
@@ -138,7 +139,7 @@ function TaskForm({ onDone }: { onDone: () => void }) {
       <div className="row">
         <label>
           דדליין
-          <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+          <DateField value={deadline} onChange={setDeadline} />
         </label>
         <label>
           כמה שעות עבודה?

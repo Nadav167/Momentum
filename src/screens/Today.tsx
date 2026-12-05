@@ -54,9 +54,7 @@ export function Today() {
         >
           <p className="eyebrow">{new Date(next.start) <= now ? 'עכשיו' : `הבא · ${fmtTime(next.start)}`}</p>
           <h2>{next.title}</h2>
-          <p className="muted">
-            {next.note ? `צעד ראשון: ${next.note}` : 'מה הצעד הראשון של 5 דקות? לחץ כדי לרשום אותו.'}
-          </p>
+          {next.note && <p className="muted">צעד ראשון: {next.note}</p>}
         </section>
       )}
 
