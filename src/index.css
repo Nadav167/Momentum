@@ -368,3 +368,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 }
 
 .icon-btn > svg { margin: auto; }
+
+/* no visible scrollbars anywhere (scrolling works as usual) */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
