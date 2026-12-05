@@ -47,7 +47,8 @@ main { padding: 0 16px; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
-  padding: calc(16px + env(safe-area-inset-top)) 16px 8px;
+  /* iOS blurs roughly the top tenth of the screen in a home-screen app; start below it */
+  padding: calc(50px + env(safe-area-inset-top)) 16px 8px;
   background: var(--bg);
 }
 .brand { font-weight: 800; font-size: 1.05rem; display: flex; gap: 6px; align-items: center; }
