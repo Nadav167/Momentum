@@ -124,12 +124,18 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* ---------- forms ---------- */
 .form { display: flex; flex-direction: column; gap: 12px; }
 .form label { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; font-weight: 600; color: var(--muted); flex: 1; min-width: 0; }
-.form .row { display: flex; gap: 10px; }
+.form .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; }
 input, select, textarea {
   border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 10px 12px;
   font-size: 1rem; color: var(--ink); width: 100%; min-width: 0;
 }
 textarea { min-height: 64px; resize: vertical; }
+/* iPhone draws date/time fields at their own width and height; make them behave like the other fields */
+input[type="date"], input[type="time"], select { -webkit-appearance: none; appearance: none; min-height: 46px; display: block; }
+input::-webkit-date-and-time-value { text-align: start; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%238a8279' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: left 10px center; background-repeat: no-repeat; padding-inline-start: 28px; }
+.form .row.when { grid-template-columns: 1.25fr 1.15fr 0.85fr; grid-auto-flow: row; }
 input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 1px; }
 
 /* ---------- sheet & toast ---------- */

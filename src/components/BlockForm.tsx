@@ -46,7 +46,7 @@ export function BlockForm({ block, start, onClose }: { block?: Block; start?: Da
           מה עושים?
           <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="למשל: תרגיל 3 באלגוריתמים" />
         </label>
-        <div className="row">
+        <div className="row when">
           <label>
             יום
             <input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
