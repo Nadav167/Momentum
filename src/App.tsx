@@ -34,7 +34,7 @@ export default function App() {
 
   useEffect(() => {
     history.replaceState(null, '', `#${tab}`)
-    document.getElementById('root')?.scrollTo(0, 0)
+    window.scrollTo(0, 0)
   }, [tab])
 
   // back from connecting Google Calendar

@@ -43,11 +43,7 @@ p { margin: 0; }
 main { padding: 0 16px; }
 
 /* ---------- top & bottom bars ---------- */
-/* iOS blurs whatever the page scrolls under its status bar. The page itself never scrolls here:
-   #root is the scroller, so that blur has nothing to act on. */
-html, body { height: 100%; overflow: hidden; }
-#root { height: 100%; overflow-y: auto; overscroll-behavior-y: contain; }
-/* the strip under the iPhone status bar stays solid */
+/* the strip under the iPhone status bar stays solid, so iOS doesn't blur the content under it */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
