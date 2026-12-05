@@ -33,8 +33,6 @@ export function Today() {
   const summaries = habits.map((h) => ({ h, s: habitSummary(h, blocks, now, settings.weekStartsOn) }))
   const alerts = summaries.filter(({ s }) => s.neverMissTwice || s.status === 'at-risk')
 
-  const past = todays.filter((b) => new Date(b.start) <= now)
-  const score = past.reduce((a, b) => a + (b.status === 'done' ? 1 : b.status === 'partial' ? 0.5 : 0), 0)
   const next = todays.find((b) => new Date(b.end) > now && b.status === 'planned')
 
   return (
@@ -46,12 +44,6 @@ export function Today() {
           </p>
           <h1>{greeting(now)}</h1>
         </div>
-        {past.length > 0 && (
-          <div className="hero-score">
-            <strong>{Math.round((score / past.length) * 100)}%</strong>
-            <span>עמידה היום</span>
-          </div>
-        )}
       </header>
 
       {next && (

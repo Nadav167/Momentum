@@ -50,6 +50,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   /* iOS blurs roughly the top tenth of the screen in a home-screen app; start below it */
   padding: calc(50px + env(safe-area-inset-top)) 16px 8px;
   background: var(--bg);
+  position: sticky; top: 0; z-index: 25;
+}
+/* each screen's title stays at the top too, under the top bar, with a line under it */
+.screen > header:first-child {
+  position: sticky; top: var(--topbar-h, 0px); z-index: 24;
+  background: var(--bg);
+  margin-inline: -16px; padding: 4px 16px 12px;
+  border-bottom: 1px solid var(--line);
 }
 .brand { font-weight: 800; font-size: 1.05rem; display: flex; gap: 6px; align-items: center; }
 .logo { color: var(--accent); }
@@ -147,9 +155,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid color-mix(in srgb
 
 /* ---------- today ---------- */
 .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.hero-score { text-align: center; }
-.hero-score strong { display: block; font-size: 1.6rem; color: var(--accent); font-weight: 800; }
-.hero-score span { font-size: 0.75rem; color: var(--muted); }
 .next-card { border-inline-start: 5px solid var(--c); cursor: pointer; }
 .next-card h2 { margin-bottom: 4px; }
 .alert {

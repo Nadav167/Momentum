@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Today } from './screens/Today'
 import { Week } from './screens/Week'
 import { Tasks } from './screens/Tasks'
@@ -45,9 +45,21 @@ export default function App() {
     history.replaceState(null, '', location.pathname + location.hash)
   }, [])
 
+  // the screen titles stick right under the top bar, so they need its height
+  const topbarRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = topbarRef.current
+    if (!el) return
+    const set = () => document.documentElement.style.setProperty('--topbar-h', `${el.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   return (
     <div className="app">
-      <div className="topbar">
+      <div className="topbar" ref={topbarRef}>
         <span className="brand">
           <span className="logo">◆</span> מומנטום
         </span>
