@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Chevron } from '../components/Chevron'
 import { rearrange } from '../actions'
 import { toast } from '../components/Toast'
 import { addDays, isSameDay } from 'date-fns'
@@ -44,13 +45,13 @@ export function Week() {
     <div className="screen week">
       <header className="week-head">
         <button className="icon-btn" onClick={() => go(-1)} aria-label="שבוע קודם">
-          ›
+          <Chevron dir="right" />
         </button>
         <h1>
           {`\u2066${fmtDate(days[0])}–${fmtDate(days[6])}\u2069`}
         </h1>
         <button className="icon-btn" onClick={() => go(1)} aria-label="שבוע הבא">
-          ‹
+          <Chevron dir="left" />
         </button>
         <button
           className="btn ghost sm"

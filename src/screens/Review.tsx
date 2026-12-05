@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Chevron } from '../components/Chevron'
 import { addDays } from 'date-fns'
 import { useStore } from '../store'
 import { CATEGORIES, type Category } from '../types'
@@ -24,13 +25,13 @@ export function Review() {
     <div className="screen">
       <header className="week-head">
         <button className="icon-btn" onClick={() => setWeekStart(addDays(weekStart, -7))} aria-label="שבוע קודם">
-          ›
+          <Chevron dir="right" />
         </button>
         <h1>
           סיכום {`\u2066${fmtDate(weekStart)}–${fmtDate(addDays(weekStart, 6))}\u2069`}
         </h1>
         <button className="icon-btn" onClick={() => setWeekStart(addDays(weekStart, 7))} aria-label="שבוע הבא">
-          ‹
+          <Chevron dir="left" />
         </button>
       </header>
 
