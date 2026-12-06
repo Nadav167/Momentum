@@ -9,5 +9,6 @@ import svAfternoon from './2026-12-03-sv-afternoon.js'
 import replan1 from './2026-12-04-replan.js'
 import mlMonday from './2026-12-05-ml-monday.js'
 import items1 from './2026-12-05-items.js'
+import zoomStorage from './2026-12-06-zoom-storage.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage]
