@@ -13,5 +13,6 @@ import zoomStorage from './2026-12-06-zoom-storage.js'
 import parallelThu from './2026-12-06-parallel-thu.js'
 import recordings from './2026-12-06-recordings.js'
 import audit from './2026-12-06-audit.js'
+import movies from './2026-12-06-movies.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies]
