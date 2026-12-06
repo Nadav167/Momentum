@@ -20,6 +20,7 @@ export function BlockForm({ block, start, onClose }: { block?: Block; start?: Da
   const [time, setTime] = useState(format(initialStart, 'HH:mm'))
   const [minutes, setMinutes] = useState(block ? durationMin(block) : 60)
   const [category, setCategory] = useState<Category>(block?.category ?? 'study')
+  const [pinned, setPinned] = useState(block?.pinned ?? false)
 
   const save = (e: FormEvent) => {
     e.preventDefault()
@@ -30,6 +31,7 @@ export function BlockForm({ block, start, onClose }: { block?: Block; start?: Da
       start: s.toISOString(),
       end: new Date(s.getTime() + minutes * 60_000).toISOString(),
       category,
+      pinned: pinned || undefined,
     }
     if (block) updateBlock(block.id, fields)
     else addBlocks([{ ...fields, id: uid(), status: 'planned' }])
@@ -66,6 +68,10 @@ export function BlockForm({ block, start, onClose }: { block?: Block; start?: Da
           </label>
         </div>
         <CategoryPicker value={category} onChange={setCategory} />
+        <label className="check-row">
+          <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
+          🔒 נעול: "סדר מחדש" לא יזיז אותו
+        </label>
         <div className="actions">
           <button className="btn primary" type="submit">
             שמור

@@ -33,7 +33,10 @@ export function BlockCard({
           {showDay && `${dayName(d)} ${fmtDate(d)} · `}
           {fmtRange(block.start, block.end)}
         </span>
-        <span className="title">{block.title}</span>
+        <span className="title">
+          {block.pinned && <span className="lock" title="נעול: סידור מחדש לא יזיז אותו">🔒</span>}
+          {block.title}
+        </span>
         {block.note && <span className="note">צעד ראשון: {block.note}</span>}
         <span className="tag">
           {cat.label}

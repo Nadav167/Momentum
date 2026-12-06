@@ -128,7 +128,10 @@ export function DayTimeline({
             style={{ ...style, '--c': CATEGORIES[b.category].color } as CSSProperties}
             onClick={() => onEdit(b)}
           >
-            <b>{b.title}</b>
+            <b>
+              {b.pinned && <span className="lock" title="נעול: סידור מחדש לא יזיז אותו">🔒</span>}
+              {b.title}
+            </b>
             <span>{fmtTime(b.start)}</span>
           </button>
         )
