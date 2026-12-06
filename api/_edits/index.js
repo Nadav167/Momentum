@@ -11,5 +11,6 @@ import mlMonday from './2026-12-05-ml-monday.js'
 import items1 from './2026-12-05-items.js'
 import zoomStorage from './2026-12-06-zoom-storage.js'
 import parallelThu from './2026-12-06-parallel-thu.js'
+import recordings from './2026-12-06-recordings.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings]

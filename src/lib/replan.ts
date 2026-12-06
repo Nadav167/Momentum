@@ -40,7 +40,12 @@ const less = (a: number[], b: number[]) => {
 const LEAD = 10 * MIN
 
 export const isMovable = (b: Block, now: number, open: Set<string>) =>
-  !!b.taskId && open.has(b.taskId) && b.status === 'planned' && !b.pinned && !b.title.includes('זום') && new Date(b.start).getTime() >= now + LEAD
+  !!b.taskId &&
+  open.has(b.taskId) &&
+  b.status === 'planned' &&
+  !b.pinned &&
+  !/זום|הקלטה|השלמת הרצאה/.test(b.title) &&
+  new Date(b.start).getTime() >= now + LEAD
 
 export function replan(blocks: Block[], busy: BusyEvent[], tasks: Task[], settings: Settings, nowDate: Date): ReplanResult {
   const now = nowDate.getTime()

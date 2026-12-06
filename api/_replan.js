@@ -2466,7 +2466,7 @@ const less = (a, b) => {
 	return false;
 };
 const LEAD = 10 * MIN;
-const isMovable = (b, now, open) => !!b.taskId && open.has(b.taskId) && b.status === "planned" && !b.pinned && !b.title.includes("זום") && new Date(b.start).getTime() >= now + LEAD;
+const isMovable = (b, now, open) => !!b.taskId && open.has(b.taskId) && b.status === "planned" && !b.pinned && !/זום|הקלטה|השלמת הרצאה/.test(b.title) && new Date(b.start).getTime() >= now + LEAD;
 function replan(blocks, busy, tasks, settings, nowDate) {
 	const now = nowDate.getTime();
 	const done = new Set(tasks.filter((t) => t.done).map((t) => t.id));
