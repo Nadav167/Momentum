@@ -16,5 +16,6 @@ import audit from './2026-12-06-audit.js'
 import movies from './2026-12-06-movies.js'
 import cinemaThu from './2026-12-07-cinema-thu.js'
 import hanukkah from './2026-12-08-hanukkah.js'
+import storageTut7 from './2026-12-13-storage-tut7.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies, cinemaThu, hanukkah]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies, cinemaThu, hanukkah, storageTut7]
