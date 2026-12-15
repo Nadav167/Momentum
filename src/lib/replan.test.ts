@@ -22,20 +22,26 @@ describe('replan', () => {
     expect(r.blocks).toHaveLength(0)
   })
 
-  it('moves Friday/Saturday and morning work to a weekday afternoon, touching what is there', () => {
+  it('keeps Saturday 13–16 and mornings free, touching what is there', () => {
     const blocks = [
       block('gym', undefined, '2026-12-06T15:30', '2026-12-06T17:30', { habitId: 'h' }), // Sunday
-      block('sat', 'T', '2026-12-05T12:00', '2026-12-05T14:00'),
+      block('sat', 'T', '2026-12-05T12:00', '2026-12-05T14:00'), // runs into Saturday 13–16
       block('mon-morning', 'T', '2026-12-07T09:00', '2026-12-07T11:00'),
     ]
     const r = replan(blocks, [], [task('T', '2026-12-20')], settings, now)
     const sat = r.blocks.find((b) => b.id === 'sat')!
     const mon = r.blocks.find((b) => b.id === 'mon-morning')!
-    expect(wd(sat.start)).toBe(0) // Sunday
-    expect(hm(sat.start)).toBe('13:30') // the nearest weekday, ending right when the gym starts
+    expect(wd(sat.start)).toBe(6) // stays on Saturday…
+    expect(hm(sat.start)).toBe('16:00') // …after the free afternoon
     expect(wd(mon.start)).toBe(1) // stays on Monday…
     expect(hm(mon.start)).toBe('12:00') // …but not in the morning
     expect(r.moved).toBe(2)
+  })
+
+  it('keeps Friday to 10–18', () => {
+    const r = replan([block('fri', 'T', '2026-12-11T18:30', '2026-12-11T20:30')], [], [task('T', '2026-12-20')], settings, now)
+    const fri = r.blocks[0]
+    expect(Date.parse(fri.end) <= Date.parse('2026-12-11T18:00') || wd(fri.start) !== 5).toBe(true)
   })
 
   it('keeps the order of a task\'s blocks and uses the weekend when nothing else fits', () => {

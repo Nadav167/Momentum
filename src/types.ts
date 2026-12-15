@@ -95,6 +95,8 @@ export interface Settings {
   /** from this hour the day is free time: shown on the timeline, never planned automatically */
   freeFromHour: number
   maxPlannedHoursPerDay: number
+  /** hours when homework is never placed automatically, per weekday (0 = Sunday): [from, to) pairs */
+  noHomework?: Record<number, [number, number][]>
   /** minutes of breathing room kept around every block / event */
   breakMinutes: number
   weekStartsOn: 0 | 1
@@ -113,6 +115,8 @@ export const DEFAULT_SETTINGS: Settings = {
   dayEndHour: 23,
   freeFromHour: 23,
   maxPlannedHoursPerDay: 7,
+  // Friday 10–18 only; Saturday from 10, with 13–16 kept free
+  noHomework: { 5: [[0, 10], [18, 24]], 6: [[0, 10], [13, 16]] },
   breakMinutes: 10,
   weekStartsOn: 0,
   notifyMinutes: 10,

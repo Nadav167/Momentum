@@ -8,8 +8,8 @@
  *    each task's blocks and their lengths and titles. Everything else stays put: lectures, gym,
  *    recordings, Zoom sessions, blocks already done, and blocks placed by hand (pinned).
  * 3. Where a block goes, in order of preference:
- *    - Sunday–Thursday from 12:00 before Friday/Saturday, and afternoons before mornings
- *      (Friday, Saturday and mornings only when nothing else fits before the deadline);
+ *    - never in the hours settings.noHomework keeps free (Friday only 10–18; Saturday from 10, not 13–16);
+ *    - afternoons before mornings (mornings only when nothing else fits before the deadline);
  *    - the day closest to where the block was (the plan keeps its shape: work stays spread
  *      over the weeks, after the lectures it needs), earlier rather than later on a tie;
  *    - touching what is already there that day, so the day has no gaps;
@@ -17,7 +17,7 @@
  *    No more than `maxPlannedHoursPerDay` of homework on one day, unless nothing else fits.
  */
 import { addDays, differenceInCalendarDays, startOfDay } from 'date-fns'
-import type { Block, BusyEvent, Settings, Task } from '../types'
+import { DEFAULT_SETTINGS, type Block, type BusyEvent, type Settings, type Task } from '../types'
 import { freeSlotsInDay, type Interval } from './scheduler'
 import { dayKey, fromDayKey, MIN } from './time'
 import { itemsAllDone } from './links'
@@ -104,9 +104,12 @@ export function replan(blocks: Block[], busy: BusyEvent[], tasks: Task[], settin
         const day = addDays(today, i)
         const k = dayKey(day)
         if (capped && (homeworkMin[k] ?? 0) + len / MIN > settings.maxPlannedHoursPerDay * 60) continue
-        const weekend = day.getDay() === 5 || day.getDay() === 6
         const noon = new Date(day).setHours(NOON, 0, 0, 0)
-        for (const s of freeSlotsInDay(day, taken, settings, notBefore)) {
+        const closed = (settings.noHomework ?? DEFAULT_SETTINGS.noHomework ?? {})[day.getDay()] ?? []
+        const dayTaken = closed.length
+          ? [...taken, ...closed.map(([a, z]) => ({ start: new Date(day).setHours(a, 0, 0, 0), end: new Date(day).setHours(z, 0, 0, 0) }))]
+          : taken
+        for (const s of freeSlotsInDay(day, dayTaken, settings, notBefore)) {
           if (s.end - s.start < len) continue
           const touchesBefore = taken.some((t) => t.end === s.start)
           const touchesAfter = taken.some((t) => t.start === s.end)
@@ -116,7 +119,7 @@ export function replan(blocks: Block[], busy: BusyEvent[], tasks: Task[], settin
           ]
           if (noon > s.start && noon + len <= s.end) options.push([noon, false])
           for (const [start, touching] of options) {
-            const tier = (weekend ? 2 : 0) + (start < noon ? 1 : 0)
+            const tier = start < noon ? 1 : 0
             const score = [tier, Math.abs(i - wasDay), i > wasDay ? 1 : 0, touching ? 0 : 1, start]
             if (!best || less(score, best.score)) best = { slot: { start, end: start + len }, score }
           }
