@@ -20,6 +20,12 @@ describe('linkedItems', () => {
   it('matches "part a" of a question', () => {
     expect(names('📚 עיבוד תמונות יבש 2 – שאלה 3 (חלק א׳)', items('שאלה 1', 'שאלה 3 (חלק א׳)', 'שאלה 4 (סעיפים א׳–ב׳)'))).toEqual(['שאלה 3 (חלק א׳)'])
   })
+  it('matches parts without question numbers', () => {
+    const cdp = items('חלק א׳ – Worker (אוגמנטציה)', 'חלק א׳ – IPNeuralNetwork + ניסויים', 'חלק ב׳ – MyQueue', 'חלק ג׳ – קורלציה (numba + GPU)', 'חלק ד׳ – Sobel + תוצאות לדוח', 'דוח והגשה')
+    expect(names('💻 תכנות מקבילי ת2 – חלק א׳ – Worker (אוגמנטציה)', cdp)).toEqual(['חלק א׳ – Worker (אוגמנטציה)'])
+    expect(names('💻 תכנות מקבילי ת2 – חלקים ב׳–ג׳ – תור מקבילי וקורלציה', cdp)).toEqual(['חלק ב׳ – MyQueue', 'חלק ג׳ – קורלציה (numba + GPU)'])
+    expect(names('📤 תכנות מקבילי ת2 – דוח והגשה', cdp)).toEqual(['דוח והגשה'])
+  })
   it('links nothing it cannot read', () => {
     expect(names('💻 למידת מכונה רטוב 1 – זום עם השותף', items('לקבוע זום', 'חלק 1'))).toEqual([])
   })

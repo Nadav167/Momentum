@@ -31,7 +31,7 @@ function letters(text: string): Set<string> {
     const b = LETTERS.indexOf(m[2])
     if (a >= 0 && b >= a) for (let i = a; i <= b; i++) out.add(LETTERS[i])
   }
-  const part = clean.match(/(?:חלק|סעיף)\s+([א-ת])(?=$|[\s)])/)
+  const part = clean.match(/(?:חלקים|חלק|סעיף)\s+([א-ת])(?=$|[\s)])/)
   if (part) out.add(part[1])
   return out
 }
@@ -44,14 +44,27 @@ const KEYWORDS: [RegExp, RegExp][] = [
 export function linkedItems(block: Pick<Block, 'title'>, items: ChecklistItem[]): ChecklistItem[] {
   const qs = questions(block.title)
   const ls = letters(block.title)
-  return items.filter((it) => {
+  const byQuestion = items.filter((it) => {
     const iq = questions(it.text)
     if (qs.length && iq.length && iq.some((q) => qs.includes(q))) {
       const il = letters(it.text)
       return !ls.size || !il.size || [...il].some((l) => ls.has(l))
     }
-    return !iq.length && KEYWORDS.some(([inBlock, inItem]) => inBlock.test(block.title) && inItem.test(it.text))
+    return false
   })
+  // parts without question numbers ("חלק א׳ – Worker", "חלקים ב׳–ג׳"): match by part letter, and when
+  // several items share the letter, by an English word they have in common ("Worker")
+  let byPart: ChecklistItem[] = []
+  if (!qs.length && ls.size) {
+    byPart = items.filter((it) => !questions(it.text).length && [...letters(it.text)].some((l) => ls.has(l)))
+    const words = block.title.match(/[A-Za-z]{3,}/g) ?? []
+    const sharing = byPart.filter((it) => words.some((w) => it.text.includes(w)))
+    if (sharing.length) byPart = sharing
+  }
+  const byKeyword = items.filter(
+    (it) => !questions(it.text).length && !letters(it.text).size && KEYWORDS.some(([inBlock, inItem]) => inBlock.test(block.title) && inItem.test(it.text)),
+  )
+  return items.filter((it) => byQuestion.includes(it) || byPart.includes(it) || byKeyword.includes(it))
 }
 
 /** true when the block is for specific items and all of them are checked */
