@@ -21,5 +21,6 @@ import ipDry3 from './2026-12-15-ip-dry3.js'
 import weekReport from './2026-12-15-week-report.js'
 import sv3cdp2 from './2026-12-15-sv3-cdp2.js'
 import weekends from './2026-12-15-weekends.js'
+import mlHw from './2026-12-22-ml-hw.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies, cinemaThu, hanukkah, storageTut7, ipDry3, weekReport, sv3cdp2, weekends]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies, cinemaThu, hanukkah, storageTut7, ipDry3, weekReport, sv3cdp2, weekends, mlHw]
