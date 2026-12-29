@@ -29,5 +29,6 @@ import ipWet2 from './2026-12-29-ip-wet2.js'
 import storageHw3 from './2026-12-29-storage-hw3.js'
 import peekMon from './2026-12-29-peek-mon.js'
 import ppMonday from './2026-12-29-pp-monday.js'
+import svHw4 from './2026-12-29-sv-hw4.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies, cinemaThu, hanukkah, storageTut7, ipDry3, weekReport, sv3cdp2, weekends, mlHw, ipDry4, quizAi, quizTime, ipWet2, storageHw3, peekMon, ppMonday]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies, cinemaThu, hanukkah, storageTut7, ipDry3, weekReport, sv3cdp2, weekends, mlHw, ipDry4, quizAi, quizTime, ipWet2, storageHw3, peekMon, ppMonday, svHw4]
