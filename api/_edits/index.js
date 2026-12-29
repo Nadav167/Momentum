@@ -25,5 +25,6 @@ import mlHw from './2026-12-22-ml-hw.js'
 import ipDry4 from './2026-12-28-ip-dry4.js'
 import quizAi from './2026-12-28-quiz-ai.js'
 import quizTime from './2026-12-28-quiz-time.js'
+import ipWet2 from './2026-12-29-ip-wet2.js'
 
-export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies, cinemaThu, hanukkah, storageTut7, ipDry3, weekReport, sv3cdp2, weekends, mlHw, ipDry4, quizAi, quizTime]
+export default [storage1, check1, ipDry2, storage2, continuous, nogaps, svAfternoon, replan1, mlMonday, items1, zoomStorage, parallelThu, recordings, audit, movies, cinemaThu, hanukkah, storageTut7, ipDry3, weekReport, sv3cdp2, weekends, mlHw, ipDry4, quizAi, quizTime, ipWet2]
